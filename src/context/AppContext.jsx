@@ -1,6 +1,7 @@
 import { createContext, useCallback, useEffect, useState } from 'react';
 import { authService } from '../services/authService';
 import { resourceService } from '../services/resourceService';
+import { fileStorage } from '../services/fileStorage';
 
 export const AppContext = createContext(null);
 
@@ -113,8 +114,15 @@ export function AppProvider({ children }) {
   );
 
   const addResource = useCallback(
-    (payload) => {
+    async (payload, file) => {
       const created = resourceService.createResource(payload);
+      if (file) {
+        try {
+          await fileStorage.saveFile(created.id, file);
+        } catch {
+          // ignore IndexedDB quota errors
+        }
+      }
       setResources(resourceService.getAllResources());
       addToast({
         type: 'success',
@@ -127,7 +135,7 @@ export function AppProvider({ children }) {
   );
 
   const downloadResource = useCallback(
-    (resourceId) => {
+    async (resourceId) => {
       const target = resourceService.recordDownload(
         resourceId,
         user?.email || 'guest'
@@ -135,6 +143,17 @@ export function AppProvider({ children }) {
       setResources(resourceService.getAllResources());
       setDownloadHistory(resourceService.getDownloadHistory());
       if (target) {
+        const storedFile = await fileStorage.getFile(resourceId);
+        if (storedFile) {
+          const url = URL.createObjectURL(storedFile);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = target.fileName || `${target.title}.${target.fileType.toLowerCase()}`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
         addToast({
           type: 'success',
           title: 'Download started',

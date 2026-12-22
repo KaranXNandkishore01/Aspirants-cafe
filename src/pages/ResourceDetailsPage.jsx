@@ -1,10 +1,11 @@
-import { ArrowLeft, Download } from 'lucide-react';
-import { useEffect } from 'react';
+import { ArrowLeft, Download, ExternalLink, FileText } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AppLayout } from '../components/layout/AppLayout';
 import { ResourceCard } from '../components/resources/ResourceCard';
 import { useApp } from '../hooks/useApp';
 import { resourceService } from '../services/resourceService';
+import { fileStorage } from '../services/fileStorage';
 import {
   formatDate,
   formatFileSize,
@@ -17,12 +18,41 @@ export function ResourceDetailsPage() {
   const { resources, downloadResource, recordView } = useApp();
 
   const resource = resources.find((r) => r.id === id);
+  const [previewUrl, setPreviewUrl] = useState(null);
+  const [loadingPreview, setLoadingPreview] = useState(false);
 
   useEffect(() => {
     if (resource) {
       recordView(resource.id);
     }
   }, [resource, recordView]);
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl = null;
+
+    async function loadFile() {
+      if (!resource) return;
+      setLoadingPreview(true);
+      const file = await fileStorage.getFile(resource.id);
+      if (active && file) {
+        objectUrl = URL.createObjectURL(file);
+        setPreviewUrl(objectUrl);
+      } else if (active) {
+        setPreviewUrl(null);
+      }
+      if (active) setLoadingPreview(false);
+    }
+
+    loadFile();
+
+    return () => {
+      active = false;
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [resource]);
 
   if (!resource) {
     return (
@@ -159,6 +189,74 @@ export function ResourceDetailsPage() {
             </dl>
           </div>
         </div>
+
+        {/* Document Preview Section */}
+        <section className="border border-[#D9D9D9] bg-[#FFFFFF] dark:border-[#2E2E2E] dark:bg-[#181818]">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-[#D9D9D9] dark:border-[#2E2E2E]">
+            <div className="flex items-center gap-2">
+              <FileText className="h-4 w-4 text-[#2563EB]" />
+              <h2 className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#111111] dark:text-white">
+                Document Viewer
+              </h2>
+            </div>
+            {previewUrl && (
+              <a
+                href={previewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2563EB] hover:text-[#1D4ED8]"
+              >
+                Open in New Tab
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            )}
+          </div>
+
+          {loadingPreview ? (
+            <div className="p-12 text-center text-xs uppercase tracking-wider text-[#777777]">
+              Loading document preview...
+            </div>
+          ) : previewUrl ? (
+            resource.fileType?.toUpperCase() === 'PDF' ? (
+              <iframe
+                src={previewUrl}
+                title={resource.title}
+                className="w-full h-[520px] sm:h-[680px] border-0 bg-[#F2F1ED]"
+              />
+            ) : ['PNG', 'JPG', 'JPEG', 'WEBP'].includes(
+                resource.fileType?.toUpperCase()
+              ) ? (
+              <div className="p-6 bg-[#F2F1ED] dark:bg-[#111111] flex justify-center">
+                <img
+                  src={previewUrl}
+                  alt={resource.title}
+                  className="max-h-[640px] w-auto object-contain border border-[#D9D9D9] dark:border-[#2E2E2E]"
+                />
+              </div>
+            ) : (
+              <div className="p-10 text-center space-y-3">
+                <p className="text-sm font-semibold text-[#111111] dark:text-white">
+                  Inline browser preview is available for PDF and image files.
+                </p>
+                <p className="text-xs text-[#777777]">
+                  Use the download button to open {resource.fileName} ({resource.fileType}) on your device.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => downloadResource(resource.id)}
+                  className="mt-2 inline-flex items-center gap-2 bg-[#2563EB] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8] cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Download {resource.fileType}
+                </button>
+              </div>
+            )
+          ) : (
+            <div className="p-10 text-center text-xs text-[#777777]">
+              No local file binary found for this resource. Upload a PDF or image to view it directly here.
+            </div>
+          )}
+        </section>
 
         {/* Related Resources */}
         {related.length > 0 && (

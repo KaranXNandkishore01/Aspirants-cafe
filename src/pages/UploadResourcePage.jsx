@@ -110,25 +110,28 @@ export function UploadResourcePage() {
       });
     }, 160);
 
-    setTimeout(() => {
+    setTimeout(async () => {
       clearInterval(interval);
       setUploadProgress(100);
 
-      const created = addResource({
-        title: title.trim(),
-        description: description.trim(),
-        category,
-        subject: subject.trim(),
-        course: course.trim(),
-        semester,
-        fileType: ext,
-        fileSize: selectedFile.size,
-        fileName: selectedFile.name,
-        uploadedBy: user?.name || 'Contributor',
-        uploadedByEmail: user?.email || '',
-        uploaderRole: user?.role || 'Student Contributor',
-        tags: parsedTags.length > 0 ? parsedTags : [subject.trim(), category],
-      });
+      const created = await addResource(
+        {
+          title: title.trim(),
+          description: description.trim(),
+          category,
+          subject: subject.trim(),
+          course: course.trim(),
+          semester,
+          fileType: ext,
+          fileSize: selectedFile.size,
+          fileName: selectedFile.name,
+          uploadedBy: user?.name || 'Contributor',
+          uploadedByEmail: user?.email || '',
+          uploaderRole: user?.role || 'Student Contributor',
+          tags: parsedTags.length > 0 ? parsedTags : [subject.trim(), category],
+        },
+        selectedFile
+      );
 
       setIsUploading(false);
       setCreatedResourceId(created.id);
