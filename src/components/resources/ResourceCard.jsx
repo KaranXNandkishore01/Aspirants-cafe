@@ -54,10 +54,10 @@ export function ResourceCard({ resource, view = 'grid' }) {
           </span>
         </div>
 
-        <div className="md:col-span-3 flex items-center md:justify-end gap-2 shrink-0">
+        <div className="md:col-span-3 flex flex-wrap items-center md:justify-end gap-2 shrink-0">
           <Link
             to={`/resources/${resource.id}`}
-            className="inline-flex items-center gap-1 border border-[#D9D9D9] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#111111] hover:border-[#2563EB] hover:text-[#2563EB] dark:border-[#333333] dark:bg-[#111111] dark:text-white"
+            className="inline-flex min-h-[38px] items-center gap-1 border border-[#D9D9D9] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#111111] hover:border-[#2563EB] hover:text-[#2563EB] dark:border-[#333333] dark:bg-[#111111] dark:text-white"
           >
             Details
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -65,7 +65,7 @@ export function ResourceCard({ resource, view = 'grid' }) {
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-1.5 bg-[#2563EB] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] transition-colors cursor-pointer"
+            className="inline-flex min-h-[38px] items-center gap-1.5 bg-[#2563EB] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] transition-colors cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" />
             Download

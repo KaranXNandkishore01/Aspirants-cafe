@@ -36,7 +36,7 @@ export function LandingPage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFFFFF] dark:bg-[#111111]">
+    <div className="min-h-screen flex flex-col overflow-x-hidden bg-[#FFFFFF] dark:bg-[#111111]">
       <Navbar />
 
       <main className="flex-1">
@@ -50,7 +50,7 @@ export function LandingPage() {
                   Academic Publishing &bull; Digital Library
                 </p>
 
-                <h1 className="mt-5 text-5xl font-black uppercase tracking-tighter text-[#111111] sm:text-7xl lg:text-[80px] leading-[0.95] dark:text-white">
+                <h1 className="mt-5 text-4xl font-black uppercase tracking-tighter text-[#111111] sm:text-6xl md:text-7xl lg:text-[80px] leading-[0.95] dark:text-white">
                   KNOWLEDGE
                   <br />
                   SHOULD BE
@@ -73,17 +73,17 @@ export function LandingPage() {
                   />
                 </div>
 
-                <div className="mt-6 flex flex-wrap items-center gap-3">
+                <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
                   <Link
                     to="/resources"
-                    className="inline-flex items-center gap-2 bg-[#2563EB] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8] transition-colors"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 bg-[#2563EB] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8] transition-colors"
                   >
                     <Compass className="h-4 w-4" />
                     Explore Resources
                   </Link>
                   <Link
                     to="/upload"
-                    className="inline-flex items-center gap-2 border border-[#111111] bg-[#FFFFFF] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#111111] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors dark:border-[#444444] dark:bg-[#181818] dark:text-white"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 border border-[#111111] bg-[#FFFFFF] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#111111] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors dark:border-[#444444] dark:bg-[#181818] dark:text-white"
                   >
                     <Upload className="h-4 w-4" />
                     Upload Resource
@@ -143,7 +143,7 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 border-l border-[#D9D9D9] dark:border-[#2E2E2E]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 border-t border-l border-[#D9D9D9] dark:border-[#2E2E2E]">
             {CATEGORIES.map((cat, idx) => {
               const categoryCount = resources.filter(
                 (r) => r.category === cat.name
@@ -283,9 +283,12 @@ export function LandingPage() {
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#D9D9D9] border-b border-[#D9D9D9] dark:divide-[#2E2E2E] dark:border-[#2E2E2E]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-[#D9D9D9] dark:border-[#2E2E2E]">
               {PLATFORM_BENEFITS.map((benefit, idx) => (
-                <div key={benefit.title} className="py-8 sm:px-6 first:pl-0 last:pr-0">
+                <div
+                  key={benefit.title}
+                  className="border-r border-b border-[#D9D9D9] bg-[#FFFFFF] p-6 sm:p-8 dark:border-[#2E2E2E] dark:bg-[#181818]"
+                >
                   <span className="text-[11px] font-bold text-[#2563EB]">
                     0{idx + 1}
                   </span>

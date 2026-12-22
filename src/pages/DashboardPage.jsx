@@ -74,9 +74,12 @@ export function DashboardPage() {
         </div>
 
         {/* Typographic Metrics Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 border border-[#D9D9D9] bg-[#FFFFFF] divide-y lg:divide-y-0 divide-x divide-[#D9D9D9] dark:border-[#2E2E2E] dark:bg-[#181818] dark:divide-[#2E2E2E]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-[#D9D9D9] bg-[#FFFFFF] dark:border-[#2E2E2E] dark:bg-[#181818]">
           {stats.map((item) => (
-            <div key={item.label} className="p-6">
+            <div
+              key={item.label}
+              className="p-5 sm:p-6 border-r border-b border-[#D9D9D9] dark:border-[#2E2E2E]"
+            >
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#777777]">
                   {item.label}
