@@ -1,12 +1,4 @@
-import {
-  Eye,
-  EyeOff,
-  Lock,
-  Mail,
-  User,
-  Building2,
-  AlertCircle,
-} from 'lucide-react';
+import { Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Logo } from '../components/common/Logo';
@@ -58,102 +50,85 @@ export function RegisterPage() {
     }
   };
 
+  const inputClass =
+    'w-full border border-[#D9D9D9] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#2563EB] focus:outline-none dark:border-[#333333] dark:bg-[#111111] dark:text-white';
+  const labelClass =
+    'block text-[11px] font-bold uppercase tracking-[0.08em] text-[#777777] mb-1.5';
+
   return (
-    <div className="min-h-screen flex flex-col justify-center bg-slate-50 px-4 py-12 dark:bg-slate-950">
-      <div className="mx-auto w-full max-w-md space-y-6">
-        <div className="text-center space-y-2">
-          <div className="flex justify-center">
-            <Logo />
-          </div>
-          <h1 className="mt-4 text-2xl font-bold text-[#0f2342] dark:text-white">
-            Create your AspirantsCafe account
+    <div className="min-h-screen flex flex-col justify-center bg-[#F2F1ED] px-4 py-12 dark:bg-[#111111]">
+      <div className="mx-auto w-full max-w-md space-y-8">
+        <div>
+          <Logo variant="text" />
+          <h1 className="mt-6 text-4xl font-black tracking-tight text-[#111111] dark:text-white">
+            Create Account
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Join thousands of students organizing notes and exam prep materials.
+          <p className="mt-2 text-sm text-[#777777]">
+            Join learners organizing notes and exam preparation materials.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="border border-[#D9D9D9] bg-[#FFFFFF] p-6 sm:p-8 dark:border-[#2E2E2E] dark:bg-[#181818]">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                Full Name *
-              </label>
-              <div className="relative">
-                <User className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Aarav Sharma"
-                  className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
-                />
-              </div>
+              <label className={labelClass}>Full Name *</label>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your full name"
+                className={inputClass}
+              />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                Email Address *
-              </label>
-              <div className="relative">
-                <Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@university.edu"
-                  className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
-                />
-              </div>
+              <label className={labelClass}>Email Address *</label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@university.edu"
+                className={inputClass}
+              />
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Institution
-                </label>
-                <div className="relative">
-                  <Building2 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                  <input
-                    type="text"
-                    value={institution}
-                    onChange={(e) => setInstitution(e.target.value)}
-                    placeholder="NIT / IIT / University"
-                    className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
-                  />
-                </div>
+                <label className={labelClass}>Institution</label>
+                <input
+                  type="text"
+                  value={institution}
+                  onChange={(e) => setInstitution(e.target.value)}
+                  placeholder="University"
+                  className={inputClass}
+                />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Course / Track
-                </label>
+                <label className={labelClass}>Course / Track</label>
                 <input
                   type="text"
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
-                  placeholder="B.Tech CSE / GATE"
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
+                  placeholder="B.Tech / GATE"
+                  className={inputClass}
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                Password *
-              </label>
+              <label className={labelClass}>Password *</label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 6 characters"
-                  className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-10 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
+                  className={`${inputClass} pr-10`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#777777] hover:text-[#111111] dark:hover:text-white cursor-pointer"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? (
@@ -166,21 +141,19 @@ export function RegisterPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                Confirm Password *
-              </label>
+              <label className={labelClass}>Confirm Password *</label>
               <input
                 type={showPassword ? 'text' : 'password'}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Re-enter password"
-                className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
+                className={inputClass}
               />
             </div>
 
             {error && (
-              <div className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
-                <AlertCircle className="h-4 w-4 shrink-0" />
+              <div className="flex items-center gap-2 border-l-2 border-[#111111] bg-[#F2F1ED] px-3.5 py-2.5 text-xs font-semibold text-[#111111] dark:border-white dark:bg-[#111111] dark:text-white">
+                <AlertCircle className="h-4 w-4 shrink-0 text-[#2563EB]" />
                 {error}
               </div>
             )}
@@ -188,18 +161,18 @@ export function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-[#0f2342] py-2.5 text-sm font-semibold text-white hover:bg-[#16325c] disabled:opacity-60 transition-colors dark:bg-blue-600 dark:hover:bg-blue-500 cursor-pointer"
+              className="w-full bg-[#2563EB] py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8] disabled:opacity-60 transition-colors cursor-pointer"
             >
               {loading ? 'Creating account...' : 'Create Account'}
             </button>
           </form>
         </div>
 
-        <p className="text-center text-sm text-slate-600 dark:text-slate-400">
-          Already have an account?{' '}
+        <p className="text-xs uppercase tracking-wider text-[#777777]">
+          Already registered?{' '}
           <Link
             to="/login"
-            className="font-semibold text-blue-700 hover:underline dark:text-blue-400"
+            className="font-bold text-[#2563EB] hover:underline"
           >
             Sign in
           </Link>

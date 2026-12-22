@@ -1,54 +1,12 @@
-import {
-  ArrowRight,
-  Upload,
-  Compass,
-  Cpu,
-  Monitor,
-  Brain,
-  BarChart3,
-  Sigma,
-  Code2,
-  Award,
-  FileQuestion,
-  ClipboardList,
-  Briefcase,
-  GraduationCap,
-  BookOpen,
-  Layers,
-  ShieldCheck,
-  Cloud,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowRight, Upload, Compass } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
 import { SearchBar } from '../components/common/SearchBar';
 import { ResourceCard } from '../components/resources/ResourceCard';
-import {
-  CATEGORIES,
-  PLATFORM_BENEFITS,
-} from '../data/mockData';
+import { CATEGORIES, PLATFORM_BENEFITS } from '../data/mockData';
 import { useApp } from '../hooks/useApp';
-
-const ICON_MAP = {
-  Cpu,
-  Monitor,
-  Brain,
-  BarChart3,
-  Sigma,
-  Code2,
-  Award,
-  FileQuestion,
-  ClipboardList,
-  Briefcase,
-  GraduationCap,
-  BookOpen,
-  Layers,
-  ShieldCheck,
-  Cloud,
-  Sparkles,
-};
 
 export function LandingPage() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -58,9 +16,7 @@ export function LandingPage() {
   const handleSearch = (query) => {
     const trimmed = query.trim();
     navigate(
-      trimmed
-        ? `/resources?q=${encodeURIComponent(trimmed)}`
-        : '/resources'
+      trimmed ? `/resources?q=${encodeURIComponent(trimmed)}` : '/resources'
     );
   };
 
@@ -73,253 +29,274 @@ export function LandingPage() {
   const uniqueSubjects = new Set(resources.map((r) => r.subject)).size;
 
   const platformStats = [
-    { label: 'Published Resources', value: resources.length },
-    { label: 'Academic Categories', value: CATEGORIES.length },
-    { label: 'Subjects Covered', value: uniqueSubjects },
-    { label: 'Total Downloads', value: totalDownloads },
+    { index: '01', label: 'Published Resources', value: resources.length },
+    { index: '02', label: 'Academic Disciplines', value: CATEGORIES.length },
+    { index: '03', label: 'Subjects Indexed', value: uniqueSubjects },
+    { index: '04', label: 'Total Downloads', value: totalDownloads },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
+    <div className="min-h-screen flex flex-col bg-[#FFFFFF] dark:bg-[#111111]">
       <Navbar />
 
       <main className="flex-1">
-        {/* Hero Section */}
-        <section className="border-b border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900/40">
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-            <div className="mx-auto max-w-3xl text-center">
-              <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1 text-xs font-semibold text-blue-800 dark:border-blue-800/60 dark:bg-blue-950/60 dark:text-blue-300">
-                <span>Cloud-Powered Academic Library</span>
-                <span className="text-blue-400">•</span>
-                <span>Your Knowledge Hub. Your Success Journey.</span>
-              </div>
+        {/* Swiss Typographic Hero Section */}
+        <section className="border-b border-[#D9D9D9] bg-[#F2F1ED] dark:border-[#2E2E2E] dark:bg-[#141414]">
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+            <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-end">
+              {/* Left 8 Columns: Editorial Headline & Search */}
+              <div className="lg:col-span-8">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#2563EB]">
+                  Academic Publishing &bull; Digital Library
+                </p>
 
-              <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-[#0f2342] sm:text-5xl dark:text-white leading-[1.15]">
-                Discover, organize, and share trusted academic resources.
-              </h1>
+                <h1 className="mt-5 text-5xl font-black uppercase tracking-tighter text-[#111111] sm:text-7xl lg:text-[80px] leading-[0.95] dark:text-white">
+                  KNOWLEDGE
+                  <br />
+                  SHOULD BE
+                  <br />
+                  <span className="text-[#2563EB]">SHARED.</span>
+                </h1>
 
-              <p className="mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
-                AspirantsCafe brings together curated university lecture notes, solved previous-year question papers, coding sheets, and competitive exam guides in one structured digital library.
-              </p>
+                <p className="mt-6 max-w-xl text-base sm:text-lg text-[#777777] dark:text-[#A3A3A3] leading-relaxed">
+                  Discover, organize and share academic resources with a community of learners.
+                </p>
 
-              <div className="mt-8 mx-auto max-w-2xl">
-                <SearchBar
-                  value={searchQuery}
-                  onChange={setSearchQuery}
-                  onSubmit={handleSearch}
-                  showButton
-                  buttonLabel="Search Library"
-                  placeholder="Search Operating Systems, GATE PYQs, Linear Algebra, System Design..."
-                />
-              </div>
-
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <Link
-                  to="/resources"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#0f2342] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#16325c] transition-colors dark:bg-blue-600 dark:hover:bg-blue-500"
-                >
-                  <Compass className="h-4 w-4" />
-                  Explore Resources
-                </Link>
-                <Link
-                  to="/upload"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition-colors dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                >
-                  <Upload className="h-4 w-4" />
-                  Upload Resources
-                </Link>
-              </div>
-            </div>
-
-            {/* Platform Statistics */}
-            <div className="mt-14 grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {platformStats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-xl border border-slate-200 bg-white p-5 text-center shadow-2xs dark:border-slate-800 dark:bg-slate-900"
-                >
-                  <p className="text-2xl sm:text-3xl font-extrabold text-[#0f2342] dark:text-white font-display">
-                    {stat.value}
-                  </p>
-                  <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
-                    {stat.label}
-                  </p>
+                <div className="mt-8 max-w-2xl">
+                  <SearchBar
+                    value={searchQuery}
+                    onChange={setSearchQuery}
+                    onSubmit={handleSearch}
+                    showButton
+                    buttonLabel="Search"
+                    placeholder="Search lecture notes, PYQs, subjects, or courses..."
+                  />
                 </div>
-              ))}
+
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <Link
+                    to="/resources"
+                    className="inline-flex items-center gap-2 bg-[#2563EB] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8] transition-colors"
+                  >
+                    <Compass className="h-4 w-4" />
+                    Explore Resources
+                  </Link>
+                  <Link
+                    to="/upload"
+                    className="inline-flex items-center gap-2 border border-[#111111] bg-[#FFFFFF] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#111111] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors dark:border-[#444444] dark:bg-[#181818] dark:text-white"
+                  >
+                    <Upload className="h-4 w-4" />
+                    Upload Resource
+                  </Link>
+                </div>
+              </div>
+
+              {/* Right 4 Columns: Structured Platform Index */}
+              <div className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-[#D9D9D9] pt-8 lg:pt-0 lg:pl-8 dark:border-[#2E2E2E]">
+                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#777777] pb-4 border-b border-[#D9D9D9] dark:border-[#2E2E2E]">
+                  Library Index
+                </p>
+                <dl className="divide-y divide-[#D9D9D9] dark:divide-[#2E2E2E]">
+                  {platformStats.map((stat) => (
+                    <div
+                      key={stat.label}
+                      className="flex items-baseline justify-between py-4"
+                    >
+                      <dt className="flex items-baseline gap-3">
+                        <span className="text-[11px] font-bold text-[#2563EB]">
+                          {stat.index}
+                        </span>
+                        <span className="text-xs font-medium uppercase tracking-wider text-[#777777]">
+                          {stat.label}
+                        </span>
+                      </dt>
+                      <dd className="text-2xl font-extrabold text-[#111111] dark:text-white font-display">
+                        {stat.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Popular Categories */}
-        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-            <div>
-              <h2 className="text-2xl font-bold text-[#0f2342] dark:text-white">
-                Browse Academic Categories
-              </h2>
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                Twelve curated disciplines structured for engineering, data science, and competitive exams.
+        {/* Structured Category Navigation */}
+        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end pb-8 border-b border-[#D9D9D9] dark:border-[#2E2E2E]">
+            <div className="md:col-span-8">
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#2563EB]">
+                01 / Taxonomy
               </p>
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#111111] dark:text-white">
+                Academic Disciplines
+              </h2>
             </div>
-            <Link
-              to="/resources"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 hover:text-blue-800 dark:text-blue-400"
-            >
-              View all resources
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            <div className="md:col-span-4 md:text-right">
+              <Link
+                to="/resources"
+                className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2563EB] hover:text-[#1D4ED8]"
+              >
+                Full Directory
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {CATEGORIES.map((cat) => {
-              const Icon = ICON_MAP[cat.iconName] || BookOpen;
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 border-l border-[#D9D9D9] dark:border-[#2E2E2E]">
+            {CATEGORIES.map((cat, idx) => {
               const categoryCount = resources.filter(
                 (r) => r.category === cat.name
               ).length;
+              const num = String(idx + 1).padStart(2, '0');
               return (
                 <Link
                   key={cat.id}
                   to={`/resources?category=${encodeURIComponent(cat.name)}`}
-                  className="group rounded-xl border border-slate-200 bg-white p-4 transition-all hover:border-blue-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-700"
+                  className="group flex flex-col justify-between border-r border-b border-[#D9D9D9] bg-[#FFFFFF] p-6 transition-colors hover:bg-[#EFF6FF] dark:border-[#2E2E2E] dark:bg-[#111111] dark:hover:bg-[#1D4ED8]/15"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[#0f2342] group-hover:bg-blue-50 group-hover:text-blue-700 dark:bg-slate-800 dark:text-blue-400">
-                      <Icon className="h-5 w-5" />
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold tracking-widest text-[#2563EB]">
+                        {num}
+                      </span>
+                      <span className="text-[11px] uppercase tracking-wider text-[#777777]">
+                        {categoryCount} {categoryCount === 1 ? 'file' : 'files'}
+                      </span>
                     </div>
-                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                      {categoryCount} {categoryCount === 1 ? 'file' : 'files'}
-                    </span>
+                    <h3 className="mt-4 text-base font-bold text-[#111111] group-hover:text-[#2563EB] dark:text-white">
+                      {cat.name}
+                    </h3>
+                    <p className="mt-2 text-xs text-[#777777] dark:text-[#A3A3A3] line-clamp-2 leading-relaxed">
+                      {cat.description}
+                    </p>
                   </div>
-                  <h3 className="mt-3 text-sm font-semibold text-slate-900 group-hover:text-blue-700 dark:text-slate-100 dark:group-hover:text-blue-400">
-                    {cat.name}
-                  </h3>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
-                    {cat.description}
-                  </p>
                 </Link>
               );
             })}
           </div>
         </section>
 
-        {/* Featured Study Materials */}
-        <section className="border-y border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900/30">
-          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-              <div>
-                <h2 className="text-2xl font-bold text-[#0f2342] dark:text-white">
+        {/* Featured Resources */}
+        <section className="border-y border-[#D9D9D9] bg-[#F2F1ED] dark:border-[#2E2E2E] dark:bg-[#141414]">
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end pb-8 border-b border-[#D9D9D9] dark:border-[#2E2E2E]">
+              <div className="md:col-span-8">
+                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#2563EB]">
+                  02 / Curated
+                </p>
+                <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#111111] dark:text-white">
                   Featured Study Materials
                 </h2>
-                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                  High-impact notes and solved question banks recommended by top-performing peers.
-                </p>
               </div>
-              <Link
-                to="/resources"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 hover:text-blue-800 dark:text-blue-400"
-              >
-                Explore library
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+              <div className="md:col-span-4 md:text-right">
+                <Link
+                  to="/resources"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2563EB] hover:text-[#1D4ED8]"
+                >
+                  Browse All
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
             </div>
 
-            {featuredResources.length > 0 ? (
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {featuredResources.map((res) => (
+            <div className="mt-8">
+              {featuredResources.length > 0 ? (
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {featuredResources.map((res) => (
+                    <ResourceCard key={res.id} resource={res} />
+                  ))}
+                </div>
+              ) : (
+                <div className="border border-[#D9D9D9] bg-[#FFFFFF] p-10 text-center dark:border-[#2E2E2E] dark:bg-[#181818]">
+                  <p className="text-sm text-[#777777]">
+                    No featured resources published yet. Upload your original notes to populate the library.
+                  </p>
+                  <Link
+                    to="/upload"
+                    className="mt-4 inline-flex items-center gap-2 bg-[#2563EB] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8]"
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    Upload Resource
+                  </Link>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Recently Uploaded Resources */}
+        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end pb-8 border-b border-[#D9D9D9] dark:border-[#2E2E2E]">
+            <div className="md:col-span-8">
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#2563EB]">
+                03 / Latest Additions
+              </p>
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#111111] dark:text-white">
+                Recently Uploaded
+              </h2>
+            </div>
+            <div className="md:col-span-4 md:text-right">
+              <Link
+                to="/upload"
+                className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2563EB] hover:text-[#1D4ED8]"
+              >
+                Contribute Material
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="mt-8">
+            {recentResources.length > 0 ? (
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {recentResources.map((res) => (
                   <ResourceCard key={res.id} resource={res} />
                 ))}
               </div>
             ) : (
-              <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-slate-700 dark:bg-slate-900">
-                <p className="text-sm text-slate-600 dark:text-slate-400">
-                  No featured study materials yet. Upload your own notes to populate the library.
+              <div className="border border-[#D9D9D9] bg-[#F2F1ED] p-10 text-center dark:border-[#2E2E2E] dark:bg-[#181818]">
+                <p className="text-sm text-[#777777]">
+                  Your repository is clean and ready. Upload your first study note, assignment, or question bank.
                 </p>
                 <Link
                   to="/upload"
-                  className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#0f2342] px-4 py-2 text-xs font-semibold text-white hover:bg-[#16325c] dark:bg-blue-600"
+                  className="mt-4 inline-flex items-center gap-2 bg-[#2563EB] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8]"
                 >
                   <Upload className="h-3.5 w-3.5" />
-                  Upload Resource
+                  Upload First Resource
                 </Link>
               </div>
             )}
           </div>
         </section>
 
-        {/* Recently Uploaded Resources */}
-        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-            <div>
-              <h2 className="text-2xl font-bold text-[#0f2342] dark:text-white">
-                Recently Uploaded Resources
-              </h2>
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                Freshly contributed lecture slides, assignments, and formula sheets.
+        {/* Editorial Principles */}
+        <section className="border-t border-[#D9D9D9] bg-[#F2F1ED] dark:border-[#2E2E2E] dark:bg-[#141414]">
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+            <div className="pb-8 border-b border-[#D9D9D9] dark:border-[#2E2E2E]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#2563EB]">
+                04 / System
               </p>
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#111111] dark:text-white">
+                Built for Clarity & Precision
+              </h2>
             </div>
-            <Link
-              to="/upload"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 hover:text-blue-800 dark:text-blue-400"
-            >
-              Contribute a resource
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
 
-          {recentResources.length > 0 ? (
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {recentResources.map((res) => (
-                <ResourceCard key={res.id} resource={res} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#D9D9D9] border-b border-[#D9D9D9] dark:divide-[#2E2E2E] dark:border-[#2E2E2E]">
+              {PLATFORM_BENEFITS.map((benefit, idx) => (
+                <div key={benefit.title} className="py-8 sm:px-6 first:pl-0 last:pr-0">
+                  <span className="text-[11px] font-bold text-[#2563EB]">
+                    0{idx + 1}
+                  </span>
+                  <h3 className="mt-3 text-base font-bold text-[#111111] dark:text-white">
+                    {benefit.title}
+                  </h3>
+                  <p className="mt-2 text-xs text-[#777777] dark:text-[#A3A3A3] leading-relaxed">
+                    {benefit.description}
+                  </p>
+                </div>
               ))}
-            </div>
-          ) : (
-            <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/50 p-8 text-center dark:border-slate-700 dark:bg-slate-900/50">
-              <p className="text-sm text-slate-600 dark:text-slate-400">
-                Your resource library is currently empty. Add your original notes, PYQs, or presentations to get started.
-              </p>
-              <Link
-                to="/upload"
-                className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#0f2342] px-4 py-2 text-xs font-semibold text-white hover:bg-[#16325c] dark:bg-blue-600"
-              >
-                <Upload className="h-3.5 w-3.5" />
-                Upload Your First Resource
-              </Link>
-            </div>
-          )}
-        </section>
-
-        {/* Benefits of AspirantsCafe */}
-        <section className="border-t border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900/30">
-          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-            <div className="max-w-2xl mb-10">
-              <h2 className="text-2xl font-bold text-[#0f2342] dark:text-white">
-                Why AspirantsCafe
-              </h2>
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                Designed from the ground up as a reliable academic workspace rather than a cluttered file dump.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {PLATFORM_BENEFITS.map((benefit) => {
-                const Icon = ICON_MAP[benefit.iconName] || Sparkles;
-                return (
-                  <div
-                    key={benefit.title}
-                    className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
-                  >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <h3 className="mt-4 text-sm font-semibold text-slate-900 dark:text-white">
-                      {benefit.title}
-                    </h3>
-                    <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                      {benefit.description}
-                    </p>
-                  </div>
-                );
-              })}
             </div>
           </div>
         </section>

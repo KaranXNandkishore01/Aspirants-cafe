@@ -1,12 +1,4 @@
-import {
-  BookOpen,
-  Download,
-  Upload,
-  TrendingUp,
-  Clock,
-  ArrowRight,
-  FileText,
-} from 'lucide-react';
+import { Upload, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AppLayout } from '../components/layout/AppLayout';
 import { ResourceCard } from '../components/resources/ResourceCard';
@@ -33,197 +25,164 @@ export function DashboardPage() {
     .sort((a, b) => (b.downloads || 0) - (a.downloads || 0))
     .slice(0, 3);
 
-  const totalDownloadsCount = downloadHistory.length;
-
   const stats = [
+    { index: '01', label: 'Available Resources', value: resources.length },
+    { index: '02', label: 'My Uploads', value: myUploads.length },
+    { index: '03', label: 'My Downloads', value: downloadHistory.length },
     {
-      label: 'Total Available Resources',
-      value: resources.length,
-      icon: BookOpen,
-      tone: 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400',
-    },
-    {
-      label: 'My Uploaded Resources',
-      value: myUploads.length,
-      icon: Upload,
-      tone: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400',
-    },
-    {
-      label: 'My Downloads',
-      value: totalDownloadsCount,
-      icon: Download,
-      tone: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400',
-    },
-    {
-      label: 'Community Downloads',
+      index: '04',
+      label: 'Total Downloads',
       value: formatNumber(
         resources.reduce((acc, r) => acc + (r.downloads || 0), 0)
       ),
-      icon: TrendingUp,
-      tone: 'bg-slate-100 text-[#0f2342] dark:bg-slate-800 dark:text-slate-200',
     },
   ];
 
   return (
     <AppLayout>
-      <div className="space-y-8">
-        {/* Welcome & Quick Action */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+      <div className="space-y-10">
+        {/* Editorial Welcome Header */}
+        <div className="border-b border-[#D9D9D9] pb-8 dark:border-[#2E2E2E] flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400">
-              Student Workspace
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#2563EB]">
+              Workspace Overview
             </p>
-            <h1 className="mt-1 text-2xl font-bold text-[#0f2342] dark:text-white">
-              Welcome back, {user ? user.name : 'Scholar'}
+            <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111111] dark:text-white">
+              Welcome, {user ? user.name : 'Scholar'}
             </h1>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            <p className="mt-2 text-sm text-[#777777] dark:text-[#A3A3A3]">
               {user
-                ? `${user.role} • ${user.institution}`
-                : 'Sign in to sync your personal uploads and downloads, or browse the full academic library.'}
+                ? `${user.role}${user.institution ? ` • ${user.institution}` : ''}`
+                : 'Sign in to sync your personal uploads and downloads across sessions.'}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
               to="/resources"
-              className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="border border-[#111111] bg-[#FFFFFF] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#111111] hover:border-[#2563EB] hover:text-[#2563EB] dark:border-[#333333] dark:bg-[#181818] dark:text-white"
             >
               Browse Library
             </Link>
             <Link
               to="/upload"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#0f2342] px-4 py-2 text-sm font-semibold text-white hover:bg-[#16325c] dark:bg-blue-600 dark:hover:bg-blue-500"
+              className="inline-flex items-center gap-2 bg-[#2563EB] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8] transition-colors"
             >
-              <Upload className="h-4 w-4" />
+              <Upload className="h-3.5 w-3.5" />
               Quick Upload
             </Link>
           </div>
         </div>
 
-        {/* Metrics Grid */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {stats.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.label}
-                className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                    {item.label}
-                  </span>
-                  <span
-                    className={`flex h-9 w-9 items-center justify-center rounded-lg ${item.tone}`}
-                  >
-                    <Icon className="h-4 w-4" />
-                  </span>
-                </div>
-                <p className="mt-3 text-2xl font-bold text-slate-900 dark:text-white font-display">
-                  {item.value}
-                </p>
+        {/* Typographic Metrics Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 border border-[#D9D9D9] bg-[#FFFFFF] divide-y lg:divide-y-0 divide-x divide-[#D9D9D9] dark:border-[#2E2E2E] dark:bg-[#181818] dark:divide-[#2E2E2E]">
+          {stats.map((item) => (
+            <div key={item.label} className="p-6">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#777777]">
+                  {item.label}
+                </span>
+                <span className="text-[11px] font-bold text-[#2563EB]">
+                  {item.index}
+                </span>
               </div>
-            );
-          })}
+              <p className="mt-4 text-3xl sm:text-4xl font-black text-[#111111] dark:text-white font-display">
+                {item.value}
+              </p>
+            </div>
+          ))}
         </div>
 
         {/* Recently Accessed Materials */}
         <section>
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <Clock className="h-4 w-4 text-slate-500" />
-              <h2 className="text-lg font-bold text-[#0f2342] dark:text-white">
-                Recently Accessed Materials
-              </h2>
-            </div>
+          <div className="flex items-center justify-between pb-4 border-b border-[#D9D9D9] mb-6 dark:border-[#2E2E2E]">
+            <h2 className="text-xl font-extrabold text-[#111111] dark:text-white">
+              Recently Accessed
+            </h2>
             <Link
               to="/resources"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-800 dark:text-blue-400"
+              className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#2563EB] hover:text-[#1D4ED8]"
             >
-              View all <ArrowRight className="h-3.5 w-3.5" />
+              View All <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
+
           {recentResources.length > 0 ? (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {recentResources.map((res) => (
                 <ResourceCard key={res.id} resource={res} />
               ))}
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center dark:border-slate-700 dark:bg-slate-900">
-              <p className="text-xs text-slate-600 dark:text-slate-400">
+            <div className="border border-[#D9D9D9] bg-[#FFFFFF] p-8 text-center dark:border-[#2E2E2E] dark:bg-[#181818]">
+              <p className="text-xs text-[#777777]">
                 No recently accessed materials yet. Explore or upload resources to see them here.
               </p>
             </div>
           )}
         </section>
 
-        {/* Popular Resources & Activity Overview */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <div className="lg:col-span-2 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-[#0f2342] dark:text-white">
-                Popular Resources
+        {/* Recommended / Popular & Download History */}
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-8 space-y-4">
+            <div className="flex items-center justify-between pb-4 border-b border-[#D9D9D9] dark:border-[#2E2E2E]">
+              <h2 className="text-xl font-extrabold text-[#111111] dark:text-white">
+                Recommended & Popular
               </h2>
               <Link
                 to="/resources"
-                className="text-xs font-semibold text-blue-700 hover:text-blue-800 dark:text-blue-400"
+                className="text-xs font-bold uppercase tracking-wider text-[#2563EB] hover:text-[#1D4ED8]"
               >
-                See rankings
+                Directory
               </Link>
             </div>
             {popularResources.length > 0 ? (
-              <div className="space-y-3">
+              <div className="border-t border-x border-[#D9D9D9] dark:border-[#2E2E2E]">
                 {popularResources.map((res) => (
                   <ResourceCard key={res.id} resource={res} view="list" />
                 ))}
               </div>
             ) : (
-              <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center dark:border-slate-700 dark:bg-slate-900">
-                <p className="text-xs text-slate-600 dark:text-slate-400">
+              <div className="border border-[#D9D9D9] bg-[#FFFFFF] p-8 text-center dark:border-[#2E2E2E] dark:bg-[#181818]">
+                <p className="text-xs text-[#777777]">
                   No resources available yet. Upload your first study material to populate the dashboard.
                 </p>
               </div>
             )}
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 h-fit">
-            <h2 className="text-base font-bold text-[#0f2342] dark:text-white mb-4">
-              Activity Overview
+          <div className="lg:col-span-4 border border-[#D9D9D9] bg-[#FFFFFF] p-6 dark:border-[#2E2E2E] dark:bg-[#181818] h-fit">
+            <h2 className="text-xs font-bold uppercase tracking-[0.1em] text-[#111111] pb-4 border-b border-[#D9D9D9] dark:border-[#2E2E2E] dark:text-white">
+              Download History
             </h2>
             {downloadHistory.length > 0 ? (
-              <ul className="space-y-3">
-                {downloadHistory.slice(0, 5).map((item) => (
+              <ul className="divide-y divide-[#D9D9D9] dark:divide-[#2E2E2E]">
+                {downloadHistory.slice(0, 6).map((item) => (
                   <li
                     key={`${item.resourceId}-${item.downloadedAt}`}
-                    className="flex items-start gap-3 border-b border-slate-100 pb-3 last:border-0 last:pb-0 dark:border-slate-800"
+                    className="py-3.5"
                   >
-                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400">
-                      <FileText className="h-3.5 w-3.5" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <Link
-                        to={`/resources/${item.resourceId}`}
-                        className="block truncate text-xs font-semibold text-slate-800 hover:text-blue-700 dark:text-slate-200"
-                      >
-                        {item.title}
-                      </Link>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                        Downloaded {item.fileType} • {formatDate(item.downloadedAt)}
-                      </p>
-                    </div>
+                    <Link
+                      to={`/resources/${item.resourceId}`}
+                      className="block truncate text-sm font-bold text-[#111111] hover:text-[#2563EB] dark:text-white"
+                    >
+                      {item.title}
+                    </Link>
+                    <p className="text-[11px] uppercase tracking-wider text-[#777777] mt-1">
+                      {item.fileType} &bull; {formatDate(item.downloadedAt)}
+                    </p>
                   </li>
                 ))}
               </ul>
             ) : (
-              <div className="rounded-lg bg-slate-50 p-4 text-center dark:bg-slate-800/50">
-                <p className="text-xs text-slate-600 dark:text-slate-400">
-                  No downloads recorded in this session yet. Download any resource from the library to track your activity here.
+              <div className="pt-4">
+                <p className="text-xs text-[#777777] leading-relaxed">
+                  No downloads recorded in this session yet.
                 </p>
                 <Link
                   to="/resources"
-                  className="mt-3 inline-block text-xs font-semibold text-blue-700 dark:text-blue-400"
+                  className="mt-3 inline-block text-xs font-bold uppercase tracking-wider text-[#2563EB] hover:text-[#1D4ED8]"
                 >
-                  Explore Resources →
+                  Explore Resources &rarr;
                 </Link>
               </div>
             )}

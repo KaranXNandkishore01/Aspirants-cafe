@@ -1,14 +1,4 @@
-import {
-  ArrowLeft,
-  Calendar,
-  Download,
-  Eye,
-  FileText,
-  Folder,
-  GraduationCap,
-  Tag,
-  User,
-} from 'lucide-react';
+import { ArrowLeft, Download } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AppLayout } from '../components/layout/AppLayout';
@@ -37,18 +27,18 @@ export function ResourceDetailsPage() {
   if (!resource) {
     return (
       <AppLayout>
-        <div className="mx-auto max-w-2xl rounded-xl border border-slate-200 bg-white p-10 text-center dark:border-slate-800 dark:bg-slate-900">
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+        <div className="mx-auto max-w-2xl border border-[#D9D9D9] bg-[#FFFFFF] p-12 text-center dark:border-[#2E2E2E] dark:bg-[#181818]">
+          <h1 className="text-xl font-extrabold text-[#111111] dark:text-white">
             Resource Not Found
           </h1>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-2 text-sm text-[#777777]">
             The requested study material could not be located in the library.
           </p>
           <Link
             to="/resources"
-            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#0f2342] px-4 py-2 text-sm font-semibold text-white dark:bg-blue-600"
+            className="mt-6 inline-flex items-center gap-2 bg-[#2563EB] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8]"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-3.5 w-3.5" />
             Back to Library
           </Link>
         </div>
@@ -58,53 +48,66 @@ export function ResourceDetailsPage() {
 
   const related = resourceService.getRelatedResources(resource, 3);
 
+  const metaRows = [
+    { label: 'Subject', value: resource.subject },
+    { label: 'Course', value: resource.course },
+    {
+      label: 'Format & Size',
+      value: `${resource.fileType} • ${formatFileSize(resource.fileSize)}`,
+    },
+    { label: 'Uploaded', value: formatDate(resource.uploadDate) },
+    { label: 'Contributor', value: resource.uploadedBy },
+    { label: 'Downloads', value: formatNumber(resource.downloads) },
+    { label: 'Views', value: formatNumber(resource.views || 1) },
+  ];
+
   return (
     <AppLayout>
-      <div className="space-y-8">
-        <div>
+      <div className="space-y-10">
+        <div className="border-b border-[#D9D9D9] pb-4 dark:border-[#2E2E2E]">
           <Link
             to="/resources"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#0f2342] dark:text-slate-400 dark:hover:text-white"
+            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2563EB] hover:text-[#1D4ED8]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Resource Library
+            Back to Directory
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {/* Main Resource Card */}
-          <div className="lg:col-span-2 rounded-xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex flex-wrap items-center gap-2.5 mb-4">
-              <span className="inline-flex items-center rounded-md bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          {/* Main Editorial Column */}
+          <div className="lg:col-span-8 border border-[#D9D9D9] bg-[#FFFFFF] p-6 sm:p-8 dark:border-[#2E2E2E] dark:bg-[#181818]">
+            <div className="flex flex-wrap items-center gap-2.5 pb-5 border-b border-[#D9D9D9] dark:border-[#2E2E2E]">
+              <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#2563EB]">
                 {resource.category}
               </span>
+              <span className="text-[#777777]">&bull;</span>
               <span
-                className={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold ${getFileTypeStyles(
+                className={`inline-flex items-center border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${getFileTypeStyles(
                   resource.fileType
                 )}`}
               >
                 {resource.fileType}
               </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
+              <span className="text-[11px] uppercase tracking-wider text-[#777777]">
                 {resource.semester}
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#0f2342] dark:text-white leading-snug">
+            <h1 className="mt-6 text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111111] dark:text-white leading-tight">
               {resource.title}
             </h1>
 
-            <p className="mt-4 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="mt-5 text-base text-[#777777] dark:text-[#A3A3A3] leading-relaxed">
               {resource.description}
             </p>
 
             {resource.tags && resource.tags.length > 0 && (
               <div className="mt-6 flex flex-wrap items-center gap-2">
-                <Tag className="h-3.5 w-3.5 text-slate-400" />
                 {resource.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                    className="border border-[#D9D9D9] bg-[#F2F1ED] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#111111] dark:border-[#333333] dark:bg-[#111111] dark:text-white"
                   >
                     {tag}
                   </span>
@@ -112,30 +115,20 @@ export function ResourceDetailsPage() {
               </div>
             )}
 
-            <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0f2342] text-xs font-bold text-white dark:bg-blue-600">
-                  {resource.uploadedBy
-                    .split(' ')
-                    .map((n) => n[0])
-                    .join('')
-                    .slice(0, 2)
-                    .toUpperCase()}
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                    {resource.uploadedBy}
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {resource.uploaderRole || 'Verified Contributor'}
-                  </p>
-                </div>
+            <div className="mt-8 pt-6 border-t border-[#D9D9D9] dark:border-[#2E2E2E] flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#111111] dark:text-white">
+                  {resource.uploadedBy}
+                </p>
+                <p className="text-[11px] uppercase tracking-wider text-[#777777] mt-0.5">
+                  {resource.uploaderRole || 'Contributor'}
+                </p>
               </div>
 
               <button
                 type="button"
                 onClick={() => downloadResource(resource.id)}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#0f2342] px-6 py-3 text-sm font-semibold text-white hover:bg-[#16325c] transition-colors dark:bg-blue-600 dark:hover:bg-blue-500 cursor-pointer"
+                className="inline-flex items-center gap-2 bg-[#2563EB] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8] transition-colors cursor-pointer"
               >
                 <Download className="h-4 w-4" />
                 Download {resource.fileType} ({formatFileSize(resource.fileSize)})
@@ -143,76 +136,26 @@ export function ResourceDetailsPage() {
             </div>
           </div>
 
-          {/* Metadata Sidebar */}
-          <div className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900 h-fit space-y-4">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Document Metadata
+          {/* Metadata Table Column */}
+          <div className="lg:col-span-4 border border-[#D9D9D9] bg-[#FFFFFF] p-6 dark:border-[#2E2E2E] dark:bg-[#181818] h-fit">
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#2563EB] pb-4 border-b border-[#D9D9D9] dark:border-[#2E2E2E]">
+              Document Specifications
             </h2>
 
-            <dl className="space-y-3.5 text-sm">
-              <div className="flex items-start justify-between gap-3">
-                <dt className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-                  <Folder className="h-4 w-4" />
-                  Subject
-                </dt>
-                <dd className="font-medium text-slate-900 dark:text-slate-100 text-right">
-                  {resource.subject}
-                </dd>
-              </div>
-              <div className="flex items-start justify-between gap-3">
-                <dt className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-                  <GraduationCap className="h-4 w-4" />
-                  Course
-                </dt>
-                <dd className="font-medium text-slate-900 dark:text-slate-100 text-right">
-                  {resource.course}
-                </dd>
-              </div>
-              <div className="flex items-start justify-between gap-3">
-                <dt className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-                  <FileText className="h-4 w-4" />
-                  Format & Size
-                </dt>
-                <dd className="font-medium text-slate-900 dark:text-slate-100 text-right">
-                  {resource.fileType} • {formatFileSize(resource.fileSize)}
-                </dd>
-              </div>
-              <div className="flex items-start justify-between gap-3">
-                <dt className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-                  <Calendar className="h-4 w-4" />
-                  Uploaded
-                </dt>
-                <dd className="font-medium text-slate-900 dark:text-slate-100 text-right">
-                  {formatDate(resource.uploadDate)}
-                </dd>
-              </div>
-              <div className="flex items-start justify-between gap-3">
-                <dt className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-                  <User className="h-4 w-4" />
-                  Contributor
-                </dt>
-                <dd className="font-medium text-slate-900 dark:text-slate-100 text-right">
-                  {resource.uploadedBy}
-                </dd>
-              </div>
-              <div className="flex items-start justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <dt className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-                  <Download className="h-4 w-4" />
-                  Downloads
-                </dt>
-                <dd className="font-semibold text-slate-900 dark:text-white">
-                  {formatNumber(resource.downloads)}
-                </dd>
-              </div>
-              <div className="flex items-start justify-between gap-3">
-                <dt className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-                  <Eye className="h-4 w-4" />
-                  Views
-                </dt>
-                <dd className="font-semibold text-slate-900 dark:text-white">
-                  {formatNumber(resource.views || 120)}
-                </dd>
-              </div>
+            <dl className="divide-y divide-[#D9D9D9] dark:divide-[#2E2E2E]">
+              {metaRows.map((row) => (
+                <div
+                  key={row.label}
+                  className="flex items-baseline justify-between gap-4 py-3 text-xs"
+                >
+                  <dt className="uppercase tracking-wider text-[#777777]">
+                    {row.label}
+                  </dt>
+                  <dd className="font-bold text-[#111111] dark:text-white text-right">
+                    {row.value}
+                  </dd>
+                </div>
+              ))}
             </dl>
           </div>
         </div>
@@ -220,10 +163,10 @@ export function ResourceDetailsPage() {
         {/* Related Resources */}
         {related.length > 0 && (
           <section>
-            <h2 className="text-lg font-bold text-[#0f2342] dark:text-white mb-4">
-              Related Study Materials
+            <h2 className="text-xl font-extrabold text-[#111111] dark:text-white pb-4 border-b border-[#D9D9D9] mb-6 dark:border-[#2E2E2E]">
+              Related Materials
             </h2>
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {related.map((item) => (
                 <ResourceCard key={item.id} resource={item} />
               ))}

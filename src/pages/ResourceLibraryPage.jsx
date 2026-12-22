@@ -1,4 +1,4 @@
-import { LayoutGrid, List, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { LayoutGrid, List, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AppLayout } from '../components/layout/AppLayout';
@@ -86,54 +86,63 @@ export function ResourceLibraryPage() {
     setSearchParams({});
   };
 
+  const selectClass = (active) =>
+    `border px-3 py-2.5 text-xs font-semibold focus:border-[#2563EB] focus:outline-none ${
+      active
+        ? 'border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8] dark:bg-[#1D4ED8]/20 dark:text-[#DBEAFE]'
+        : 'border-[#D9D9D9] bg-[#FFFFFF] text-[#111111] dark:border-[#333333] dark:bg-[#111111] dark:text-white'
+    }`;
+
   return (
     <AppLayout>
-      <div className="space-y-6">
+      <div className="space-y-8">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#D9D9D9] dark:border-[#2E2E2E]">
           <div>
-            <h1 className="text-2xl font-bold text-[#0f2342] dark:text-white">
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#2563EB]">
+              Directory
+            </p>
+            <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111111] dark:text-white">
               Academic Resource Library
             </h1>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Showing {filteredResources.length} verified study materials across 12 categories.
+            <p className="mt-2 text-xs uppercase tracking-wider text-[#777777]">
+              {filteredResources.length}{' '}
+              {filteredResources.length === 1 ? 'resource' : 'resources'} indexed
             </p>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-auto">
-            <div className="inline-flex rounded-lg border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
-              <button
-                type="button"
-                onClick={() => setViewMode('grid')}
-                className={`rounded-md p-1.5 transition-colors cursor-pointer ${
-                  viewMode === 'grid'
-                    ? 'bg-[#0f2342] text-white dark:bg-blue-600'
-                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
-                }`}
-                aria-label="Grid view"
-                title="Grid view"
-              >
-                <LayoutGrid className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('list')}
-                className={`rounded-md p-1.5 transition-colors cursor-pointer ${
-                  viewMode === 'list'
-                    ? 'bg-[#0f2342] text-white dark:bg-blue-600'
-                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
-                }`}
-                aria-label="List view"
-                title="List view"
-              >
-                <List className="h-4 w-4" />
-              </button>
-            </div>
+          <div className="inline-flex border border-[#D9D9D9] bg-[#FFFFFF] dark:border-[#333333] dark:bg-[#181818] self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              className={`p-2.5 transition-colors cursor-pointer ${
+                viewMode === 'grid'
+                  ? 'bg-[#2563EB] text-white'
+                  : 'text-[#777777] hover:text-[#111111] dark:hover:text-white'
+              }`}
+              aria-label="Grid view"
+              title="Grid view"
+            >
+              <LayoutGrid className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className={`p-2.5 border-l border-[#D9D9D9] dark:border-[#333333] transition-colors cursor-pointer ${
+                viewMode === 'list'
+                  ? 'bg-[#2563EB] text-white'
+                  : 'text-[#777777] hover:text-[#111111] dark:hover:text-white'
+              }`}
+              aria-label="List view"
+              title="List view"
+            >
+              <List className="h-4 w-4" />
+            </button>
           </div>
         </div>
 
-        {/* Search and Filters Bar */}
-        <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-4 dark:border-slate-800 dark:bg-slate-900">
+        {/* Search and Filters */}
+        <div className="border border-[#D9D9D9] bg-[#FFFFFF] p-5 space-y-4 dark:border-[#2E2E2E] dark:bg-[#181818]">
           <div className="flex flex-col md:flex-row gap-3">
             <SearchBar
               value={search}
@@ -142,21 +151,18 @@ export function ResourceLibraryPage() {
                 setVisibleCount(PAGE_SIZE);
               }}
               className="flex-1"
-              placeholder="Filter by keyword, subject, or tag (e.g., GATE, OS, Transformers)..."
+              placeholder="Search by keyword, subject, or tag..."
             />
 
-            <div className="flex items-center gap-2">
-              <SlidersHorizontal className="h-4 w-4 text-slate-400 hidden sm:block" />
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                aria-label="Sort resources"
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-blue-500 focus:outline-none dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
-              >
-                <option value="latest">Sort: Latest</option>
-                <option value="popular">Sort: Most Popular</option>
-              </select>
-            </div>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              aria-label="Sort resources"
+              className="border border-[#D9D9D9] bg-[#FFFFFF] px-4 py-3 text-xs font-bold uppercase tracking-wider text-[#111111] focus:border-[#2563EB] focus:outline-none dark:border-[#333333] dark:bg-[#111111] dark:text-white"
+            >
+              <option value="latest">Sort: Latest</option>
+              <option value="popular">Sort: Most Popular</option>
+            </select>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -167,7 +173,7 @@ export function ResourceLibraryPage() {
                 setVisibleCount(PAGE_SIZE);
               }}
               aria-label="Filter by category"
-              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 focus:border-blue-500 focus:outline-none dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
+              className={selectClass(category !== 'All')}
             >
               <option value="All">All Categories</option>
               {CATEGORIES.map((c) => (
@@ -184,7 +190,7 @@ export function ResourceLibraryPage() {
                 setVisibleCount(PAGE_SIZE);
               }}
               aria-label="Filter by subject"
-              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 focus:border-blue-500 focus:outline-none dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
+              className={selectClass(subject !== 'All')}
             >
               {subjects.map((subj) => (
                 <option key={subj} value={subj}>
@@ -200,7 +206,7 @@ export function ResourceLibraryPage() {
                 setVisibleCount(PAGE_SIZE);
               }}
               aria-label="Filter by semester"
-              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 focus:border-blue-500 focus:outline-none dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
+              className={selectClass(semester !== 'All')}
             >
               <option value="All">All Semesters</option>
               {SEMESTERS.map((sem) => (
@@ -217,7 +223,7 @@ export function ResourceLibraryPage() {
                 setVisibleCount(PAGE_SIZE);
               }}
               aria-label="Filter by file type"
-              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 focus:border-blue-500 focus:outline-none dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
+              className={selectClass(fileType !== 'All')}
             >
               <option value="All">All File Types</option>
               {FILE_TYPES.map((ft) => (
@@ -230,10 +236,10 @@ export function ResourceLibraryPage() {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 border border-[#D9D9D9] bg-[#F2F1ED] px-3 py-2.5 text-xs font-bold uppercase tracking-wider text-[#111111] hover:border-[#2563EB] hover:text-[#2563EB] dark:border-[#333333] dark:bg-[#111111] dark:text-white cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Reset Filters
+              Reset
             </button>
           </div>
         </div>
@@ -242,13 +248,13 @@ export function ResourceLibraryPage() {
         {visibleResources.length > 0 ? (
           <>
             {viewMode === 'grid' ? (
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {visibleResources.map((res) => (
                   <ResourceCard key={res.id} resource={res} view="grid" />
                 ))}
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="border-t border-x border-[#D9D9D9] dark:border-[#2E2E2E]">
                 {visibleResources.map((res) => (
                   <ResourceCard key={res.id} resource={res} view="list" />
                 ))}
@@ -256,29 +262,29 @@ export function ResourceLibraryPage() {
             )}
 
             {hasMore && (
-              <div className="flex justify-center pt-2">
+              <div className="flex justify-center pt-4">
                 <button
                   type="button"
                   onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                  className="rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-sm font-semibold text-[#0f2342] hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+                  className="border border-[#111111] bg-[#FFFFFF] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#111111] hover:border-[#2563EB] hover:text-[#2563EB] dark:border-[#333333] dark:bg-[#181818] dark:text-white cursor-pointer"
                 >
-                  Load More Resources ({filteredResources.length - visibleCount} remaining)
+                  Load More ({filteredResources.length - visibleCount} remaining)
                 </button>
               </div>
             )}
           </>
         ) : (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center dark:border-slate-700 dark:bg-slate-900">
-            <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+          <div className="border border-[#D9D9D9] bg-[#FFFFFF] p-12 text-center dark:border-[#2E2E2E] dark:bg-[#181818]">
+            <h3 className="text-base font-bold text-[#111111] dark:text-white">
               No matching resources found
             </h3>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Try clearing some filters or searching with broader academic keywords.
+            <p className="mt-2 text-sm text-[#777777]">
+              Adjust your filters or upload new academic materials to populate the directory.
             </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="mt-4 rounded-lg bg-[#0f2342] px-4 py-2 text-xs font-semibold text-white hover:bg-[#16325c] dark:bg-blue-600 cursor-pointer"
+              className="mt-5 bg-[#2563EB] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8] cursor-pointer"
             >
               Clear All Filters
             </button>

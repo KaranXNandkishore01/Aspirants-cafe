@@ -1,4 +1,4 @@
-import { ArrowLeft, CheckCircle2, Mail, AlertCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '../components/common/Logo';
@@ -31,33 +31,29 @@ export function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center bg-slate-50 px-4 py-12 dark:bg-slate-950">
-      <div className="mx-auto w-full max-w-md space-y-6">
-        <div className="text-center space-y-2">
-          <div className="flex justify-center">
-            <Logo />
-          </div>
-          <h1 className="mt-4 text-2xl font-bold text-[#0f2342] dark:text-white">
-            Reset your password
+    <div className="min-h-screen flex flex-col justify-center bg-[#F2F1ED] px-4 py-12 dark:bg-[#111111]">
+      <div className="mx-auto w-full max-w-md space-y-8">
+        <div>
+          <Logo variant="text" />
+          <h1 className="mt-6 text-4xl font-black tracking-tight text-[#111111] dark:text-white">
+            Reset Password
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Enter your registered email and we&apos;ll send recovery instructions.
+          <p className="mt-2 text-sm text-[#777777]">
+            Enter your registered email to receive recovery instructions.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="border border-[#D9D9D9] bg-[#FFFFFF] p-6 sm:p-8 dark:border-[#2E2E2E] dark:bg-[#181818]">
           {submitted ? (
             <div className="text-center space-y-4">
-              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
-                <CheckCircle2 className="h-6 w-6" />
-              </div>
+              <CheckCircle2 className="mx-auto h-9 w-9 text-[#2563EB]" />
               <div>
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                  Check your inbox
+                <h2 className="text-base font-bold text-[#111111] dark:text-white">
+                  Instructions Sent
                 </h2>
-                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  In production with Amazon Cognito, a verification code would be sent to{' '}
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">
+                <p className="mt-2 text-xs text-[#777777] leading-relaxed">
+                  With Amazon Cognito connected, a verification code would be sent to{' '}
+                  <span className="font-bold text-[#111111] dark:text-white">
                     {email}
                   </span>
                   .
@@ -65,32 +61,29 @@ export function ForgotPasswordPage() {
               </div>
               <Link
                 to="/login"
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0f2342] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#16325c] dark:bg-blue-600"
+                className="inline-block bg-[#2563EB] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8]"
               >
                 Return to Sign In
               </Link>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-5">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#777777] mb-2">
                   Registered Email
                 </label>
-                <div className="relative">
-                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@university.edu"
-                    className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
-                  />
-                </div>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@university.edu"
+                  className="w-full border border-[#D9D9D9] bg-[#FFFFFF] px-3.5 py-3 text-sm text-[#111111] focus:border-[#2563EB] focus:outline-none dark:border-[#333333] dark:bg-[#111111] dark:text-white"
+                />
               </div>
 
               {error && (
-                <div className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
-                  <AlertCircle className="h-4 w-4 shrink-0" />
+                <div className="flex items-center gap-2 border-l-2 border-[#111111] bg-[#F2F1ED] px-3.5 py-2.5 text-xs font-semibold text-[#111111] dark:border-white dark:bg-[#111111] dark:text-white">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-[#2563EB]" />
                   {error}
                 </div>
               )}
@@ -98,7 +91,7 @@ export function ForgotPasswordPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-lg bg-[#0f2342] py-2.5 text-sm font-semibold text-white hover:bg-[#16325c] disabled:opacity-60 transition-colors dark:bg-blue-600 dark:hover:bg-blue-500 cursor-pointer"
+                className="w-full bg-[#2563EB] py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8] disabled:opacity-60 transition-colors cursor-pointer"
               >
                 {loading ? 'Sending...' : 'Send Reset Instructions'}
               </button>
@@ -106,15 +99,13 @@ export function ForgotPasswordPage() {
           )}
         </div>
 
-        <div className="text-center">
-          <Link
-            to="/login"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-[#0f2342] dark:text-slate-400 dark:hover:text-white"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Sign In
-          </Link>
-        </div>
+        <Link
+          to="/login"
+          className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2563EB] hover:underline"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to Sign In
+        </Link>
       </div>
     </div>
   );
