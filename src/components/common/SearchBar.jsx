@@ -15,23 +15,26 @@ export function SearchBar({
   };
 
   return (
-    <form onSubmit={handleSubmit} className={`relative flex items-center ${className}`}>
+    <form
+      onSubmit={handleSubmit}
+      className={`relative flex items-stretch ${className}`}
+    >
       <div className="relative flex-1">
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#777777]" />
         <input
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className={`w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 ${
-            showButton ? 'rounded-r-none border-r-0' : ''
+          className={`w-full border border-[#D9D9D9] bg-[#FFFFFF] py-3 pl-10 pr-9 text-sm text-[#111111] placeholder:text-[#777777] focus:border-[#2563EB] focus:outline-none dark:border-[#333333] dark:bg-[#181818] dark:text-white dark:placeholder:text-[#777777] ${
+            showButton ? 'border-r-0' : ''
           }`}
         />
         {value && (
           <button
             type="button"
             onClick={() => onChange('')}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#777777] hover:text-[#111111] dark:hover:text-white cursor-pointer"
             aria-label="Clear search"
           >
             <X className="h-3.5 w-3.5" />
@@ -41,7 +44,7 @@ export function SearchBar({
       {showButton && (
         <button
           type="submit"
-          className="rounded-r-xl bg-[#0f2342] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#16325c] transition-colors border border-[#0f2342] dark:bg-blue-600 dark:border-blue-600 dark:hover:bg-blue-500 cursor-pointer"
+          className="bg-[#2563EB] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8] transition-colors border border-[#2563EB] hover:border-[#1D4ED8] cursor-pointer"
         >
           {buttonLabel}
         </button>

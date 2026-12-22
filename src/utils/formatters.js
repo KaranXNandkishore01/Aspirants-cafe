@@ -29,18 +29,14 @@ export function getFileTypeStyles(fileType = 'PDF') {
   const upper = fileType.toUpperCase();
   switch (upper) {
     case 'PDF':
-      return 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/60';
+      return 'bg-[#EFF6FF] text-[#1D4ED8] border-[#DBEAFE] dark:bg-[#1D4ED8]/20 dark:text-[#DBEAFE] dark:border-[#2563EB]/40';
     case 'DOCX':
     case 'DOC':
-      return 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800/60';
+      return 'bg-[#FFFFFF] text-[#111111] border-[#D9D9D9] dark:bg-[#1C1C1C] dark:text-white dark:border-[#333333]';
     case 'PPTX':
     case 'PPT':
-      return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60';
-    case 'PNG':
-    case 'JPG':
-    case 'JPEG':
-      return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60';
+      return 'bg-[#F2F1ED] text-[#111111] border-[#D9D9D9] dark:bg-[#1C1C1C] dark:text-white dark:border-[#333333]';
     default:
-      return 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+      return 'bg-[#F2F1ED] text-[#777777] border-[#D9D9D9] dark:bg-[#1C1C1C] dark:text-[#A3A3A3] dark:border-[#333333]';
   }
 }

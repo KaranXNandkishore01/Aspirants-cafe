@@ -4,7 +4,6 @@ import {
   Upload,
   User,
   Home,
-  Cloud,
   X,
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
@@ -23,32 +22,32 @@ export function Sidebar({ isOpen, onClose }) {
       {isOpen && (
         <div
           onClick={onClose}
-          className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[1px] lg:hidden"
+          className="fixed inset-0 z-40 bg-[#111111]/40 lg:hidden"
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 transform border-r border-slate-200 bg-white pt-5 pb-6 transition-transform duration-200 ease-in-out dark:border-slate-800 dark:bg-slate-950 lg:static lg:z-0 lg:translate-x-0 lg:pt-6 ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 transform border-r border-[#D9D9D9] bg-[#FFFFFF] pt-6 pb-8 transition-transform duration-200 ease-in-out dark:border-[#2E2E2E] dark:bg-[#111111] lg:static lg:z-0 lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex items-center justify-between px-5 lg:hidden mb-4">
-          <span className="text-sm font-bold text-[#0f2342] dark:text-white font-display">
-            Workspace Navigation
+        <div className="flex items-center justify-between px-5 lg:hidden mb-5 pb-3 border-b border-[#D9D9D9] dark:border-[#2E2E2E]">
+          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#111111] dark:text-white">
+            Directory
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="p-1 text-[#777777] hover:text-[#111111] dark:hover:text-white cursor-pointer"
             aria-label="Close sidebar"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <nav className="space-y-1 px-3">
-          <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Academic Hub
+        <nav className="px-4 space-y-1">
+          <p className="px-3 pb-3 text-[10px] font-bold uppercase tracking-[0.12em] text-[#777777]">
+            Academic Index
           </p>
           {SIDEBAR_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -59,10 +58,10 @@ export function Sidebar({ isOpen, onClose }) {
                 end={item.to === '/'}
                 onClick={onClose}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                  `flex items-center gap-3 px-3 py-2.5 text-xs font-bold uppercase tracking-wider border-l-2 transition-colors ${
                     isActive
-                      ? 'bg-[#0f2342] text-white dark:bg-blue-600'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white'
+                      ? 'border-[#2563EB] bg-[#EFF6FF] text-[#2563EB] dark:bg-[#1D4ED8]/20 dark:text-[#DBEAFE]'
+                      : 'border-transparent text-[#777777] hover:bg-[#F2F1ED] hover:text-[#111111] dark:hover:bg-[#181818] dark:hover:text-white'
                   }`
                 }
               >
@@ -73,13 +72,12 @@ export function Sidebar({ isOpen, onClose }) {
           })}
         </nav>
 
-        <div className="mx-3 mt-8 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#0f2342] dark:text-blue-400">
-            <Cloud className="h-4 w-4" />
-            <span>Cloud-Ready MVP</span>
-          </div>
-          <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            Running in local demo mode. Auth and storage services are structured for Amazon Cognito & S3.
+        <div className="mx-4 mt-10 border-t border-[#D9D9D9] pt-5 dark:border-[#2E2E2E]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#2563EB]">
+            Architecture
+          </p>
+          <p className="mt-2 text-xs text-[#777777] leading-relaxed">
+            Local storage workspace structured for Amazon Cognito, S3 & DynamoDB.
           </p>
         </div>
       </aside>

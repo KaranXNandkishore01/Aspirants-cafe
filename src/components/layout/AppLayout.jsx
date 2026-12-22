@@ -7,7 +7,7 @@ export function AppLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
+    <div className="min-h-screen flex flex-col bg-[#F2F1ED] dark:bg-[#111111]">
       <Navbar
         showSidebarToggle
         onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
@@ -17,7 +17,7 @@ export function AppLayout({ children }) {
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
         />
-        <main className="flex-1 min-w-0 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="flex-1 min-w-0 px-4 py-8 sm:px-6 lg:px-10">
           {children}
         </main>
       </div>

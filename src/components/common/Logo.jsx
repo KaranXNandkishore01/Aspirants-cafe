@@ -6,11 +6,11 @@ export function Logo({ to = '/', variant = 'text', size = 'md' }) {
     return (
       <Link
         to={to}
-        className="inline-flex items-center focus:outline-none rounded-lg dark:bg-white dark:px-2.5 dark:py-1"
+        className="inline-flex items-center focus:outline-none dark:bg-white dark:px-2.5 dark:py-1"
       >
         <img
           src={logoImg}
-          alt="Aspirant'sCafe"
+          alt="AspirantsCafe"
           className="h-6 sm:h-7 w-auto object-contain"
         />
       </Link>
@@ -20,14 +20,11 @@ export function Logo({ to = '/', variant = 'text', size = 'md' }) {
   const textSize = size === 'sm' ? 'text-base' : 'text-lg';
 
   return (
-    <Link
-      to={to}
-      className="inline-flex items-center focus:outline-none"
-    >
+    <Link to={to} className="inline-flex items-center focus:outline-none">
       <span
-        className={`${textSize} font-bold tracking-tight text-[#0f2342] dark:text-white font-display`}
+        className={`${textSize} font-extrabold tracking-tight text-[#111111] dark:text-white font-display`}
       >
-        Aspirant&apos;s<span className="text-blue-600 dark:text-blue-400">Cafe</span>
+        Aspirants<span className="text-[#2563EB]">Cafe</span>
       </span>
     </Link>
   );

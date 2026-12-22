@@ -9,36 +9,33 @@ export function ToastContainer() {
   return (
     <div
       aria-live="polite"
-      className="fixed bottom-4 right-4 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"
+      className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"
     >
       {toasts.map((toast) => {
         const isError = toast.type === 'error';
         const isSuccess = toast.type === 'success';
-        const Icon = isError
-          ? AlertCircle
-          : isSuccess
-            ? CheckCircle2
-            : Info;
-        const iconColor = isError
-          ? 'text-rose-600 dark:text-rose-400'
-          : isSuccess
-            ? 'text-emerald-600 dark:text-emerald-400'
-            : 'text-blue-600 dark:text-blue-400';
+        const Icon = isError ? AlertCircle : isSuccess ? CheckCircle2 : Info;
 
         return (
           <div
             key={toast.id}
-            className="pointer-events-auto flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-lg dark:border-slate-800 dark:bg-slate-900"
+            className="pointer-events-auto flex items-start gap-3 border border-[#D9D9D9] bg-[#FFFFFF] p-4 dark:border-[#333333] dark:bg-[#181818]"
           >
-            <Icon className={`h-5 w-5 shrink-0 mt-0.5 ${iconColor}`} />
+            <Icon
+              className={`h-4 w-4 shrink-0 mt-0.5 ${
+                isError
+                  ? 'text-[#111111] dark:text-white'
+                  : 'text-[#2563EB]'
+              }`}
+            />
             <div className="flex-1 min-w-0">
               {toast.title && (
-                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#111111] dark:text-white">
                   {toast.title}
                 </p>
               )}
               {toast.message && (
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
+                <p className="text-xs text-[#777777] dark:text-[#A3A3A3] mt-1 leading-relaxed">
                   {toast.message}
                 </p>
               )}
@@ -46,10 +43,10 @@ export function ToastContainer() {
             <button
               type="button"
               onClick={() => removeToast(toast.id)}
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded"
+              className="text-[#777777] hover:text-[#111111] dark:hover:text-white p-0.5 cursor-pointer"
               aria-label="Dismiss notification"
             >
-              <X className="h-4 w-4" />
+              <X className="h-3.5 w-3.5" />
             </button>
           </div>
         );
