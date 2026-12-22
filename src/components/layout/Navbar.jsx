@@ -45,7 +45,7 @@ export function Navbar({ onToggleSidebar, showSidebarToggle = false }) {
               <Menu className="h-5 w-5" />
             </button>
           )}
-          <Logo />
+          <Logo variant="navbar" />
         </div>
 
         <nav className="hidden md:flex items-center gap-1">

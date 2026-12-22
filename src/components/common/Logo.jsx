@@ -1,28 +1,33 @@
-import { BookOpenCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import logoImg from '../../assets/logo.png';
 
-export function Logo({ to = '/', size = 'md' }) {
-  const iconBox =
-    size === 'sm' ? 'h-8 w-8 rounded-lg' : 'h-9 w-9 rounded-lg';
-  const iconSize = size === 'sm' ? 'h-4 w-4' : 'h-5 w-5';
+export function Logo({ to = '/', variant = 'text', size = 'md' }) {
+  if (variant === 'navbar') {
+    return (
+      <Link
+        to={to}
+        className="inline-flex items-center focus:outline-none rounded-lg dark:bg-white dark:px-2.5 dark:py-1"
+      >
+        <img
+          src={logoImg}
+          alt="Aspirant'sCafe"
+          className="h-6 sm:h-7 w-auto object-contain"
+        />
+      </Link>
+    );
+  }
+
   const textSize = size === 'sm' ? 'text-base' : 'text-lg';
 
   return (
     <Link
       to={to}
-      className="inline-flex items-center gap-2.5 focus:outline-none group"
+      className="inline-flex items-center focus:outline-none"
     >
       <span
-        className={`${iconBox} bg-[#0f2342] text-white flex items-center justify-center shadow-xs transition-colors group-hover:bg-[#16325c] dark:bg-blue-600 dark:group-hover:bg-blue-500`}
+        className={`${textSize} font-bold tracking-tight text-[#0f2342] dark:text-white font-display`}
       >
-        <BookOpenCheck className={iconSize} strokeWidth={2} />
-      </span>
-      <span className="flex flex-col leading-none">
-        <span
-          className={`${textSize} font-bold tracking-tight text-[#0f2342] dark:text-white font-display`}
-        >
-          Aspirants<span className="text-blue-600 dark:text-blue-400">Cafe</span>
-        </span>
+        Aspirant&apos;s<span className="text-blue-600 dark:text-blue-400">Cafe</span>
       </span>
     </Link>
   );
