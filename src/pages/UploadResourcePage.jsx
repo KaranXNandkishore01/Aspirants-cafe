@@ -125,8 +125,8 @@ export function UploadResourcePage() {
         fileType: ext,
         fileSize: selectedFile.size,
         fileName: selectedFile.name,
-        uploadedBy: user?.name || 'Aarav Sharma',
-        uploadedByEmail: user?.email || 'aarav.sharma@aspirantscafe.edu',
+        uploadedBy: user?.name || 'Contributor',
+        uploadedByEmail: user?.email || '',
         uploaderRole: user?.role || 'Student Contributor',
         tags: parsedTags.length > 0 ? parsedTags : [subject.trim(), category],
       });

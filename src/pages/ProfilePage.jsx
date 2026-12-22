@@ -16,7 +16,7 @@ import { useApp } from '../hooks/useApp';
 import { formatDate, formatFileSize } from '../utils/formatters';
 
 export function ProfilePage() {
-  const { user, resources, downloadHistory, updateProfile, login } = useApp();
+  const { user, resources, downloadHistory, updateProfile } = useApp();
 
   const activeUser = user || DEFAULT_USER;
 
@@ -57,26 +57,20 @@ export function ProfilePage() {
         {!user && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-900/50 dark:bg-amber-950/30">
             <p className="text-xs text-amber-900 dark:text-amber-200">
-              You are viewing a demo profile preview. Sign in to persist your own account session.
+              You are viewing a guest profile. Sign in or create an account to save your personal profile.
             </p>
             <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() =>
-                  login({
-                    email: DEFAULT_USER.email,
-                    password: 'demo-password',
-                  })
-                }
-                className="rounded-lg bg-[#0f2342] px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
-              >
-                Quick Demo Sign In
-              </button>
               <Link
                 to="/login"
+                className="rounded-lg bg-[#0f2342] px-3 py-1.5 text-xs font-semibold text-white"
+              >
+                Sign In
+              </Link>
+              <Link
+                to="/register"
                 className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
               >
-                Login Page
+                Register
               </Link>
             </div>
           </div>

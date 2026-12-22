@@ -22,7 +22,7 @@ export function DashboardPage() {
           r.uploadedBy.toLowerCase() === user.name.toLowerCase() ||
           r.uploadedByEmail === user.email
       )
-    : resources.filter((r) => r.uploadedBy === 'Aarav Sharma');
+    : [];
 
   const recentResources = recentIds
     .map((id) => resources.find((r) => r.id === id))
@@ -142,11 +142,19 @@ export function DashboardPage() {
               View all <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {recentResources.map((res) => (
-              <ResourceCard key={res.id} resource={res} />
-            ))}
-          </div>
+          {recentResources.length > 0 ? (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {recentResources.map((res) => (
+                <ResourceCard key={res.id} resource={res} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center dark:border-slate-700 dark:bg-slate-900">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                No recently accessed materials yet. Explore or upload resources to see them here.
+              </p>
+            </div>
+          )}
         </section>
 
         {/* Popular Resources & Activity Overview */}
@@ -163,11 +171,19 @@ export function DashboardPage() {
                 See rankings
               </Link>
             </div>
-            <div className="space-y-3">
-              {popularResources.map((res) => (
-                <ResourceCard key={res.id} resource={res} view="list" />
-              ))}
-            </div>
+            {popularResources.length > 0 ? (
+              <div className="space-y-3">
+                {popularResources.map((res) => (
+                  <ResourceCard key={res.id} resource={res} view="list" />
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center dark:border-slate-700 dark:bg-slate-900">
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  No resources available yet. Upload your first study material to populate the dashboard.
+                </p>
+              </div>
+            )}
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 h-fit">

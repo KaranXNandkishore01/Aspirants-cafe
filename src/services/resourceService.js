@@ -1,11 +1,11 @@
 import { INITIAL_RESOURCES } from '../data/mockData';
 
-const RESOURCES_KEY = 'aspirantscafe_resources';
-const DOWNLOADS_KEY = 'aspirantscafe_user_downloads';
-const RECENT_KEY = 'aspirantscafe_recent_views';
+const RESOURCES_KEY = 'aspirantscafe_resources_v2';
+const DOWNLOADS_KEY = 'aspirantscafe_user_downloads_v2';
+const RECENT_KEY = 'aspirantscafe_recent_views_v2';
 
 /**
- * Mock Resource Service
+ * Resource Service
  * Mirrors future Amazon API Gateway + AWS Lambda + DynamoDB + S3 endpoints.
  */
 export const resourceService = {
@@ -103,14 +103,9 @@ export const resourceService = {
   getRecentIds() {
     try {
       const raw = localStorage.getItem(RECENT_KEY);
-      if (!raw) {
-        const defaults = ['res-101', 'res-103', 'res-104'];
-        localStorage.setItem(RECENT_KEY, JSON.stringify(defaults));
-        return defaults;
-      }
-      return JSON.parse(raw);
+      return raw ? JSON.parse(raw) : [];
     } catch {
-      return ['res-101', 'res-103', 'res-104'];
+      return [];
     }
   },
 };

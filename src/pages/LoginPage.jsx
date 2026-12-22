@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Logo } from '../components/common/Logo';
 import { useApp } from '../hooks/useApp';
-import { DEFAULT_USER } from '../data/mockData';
 
 export function LoginPage() {
   const { login } = useApp();
@@ -37,12 +36,6 @@ export function LoginPage() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleDemoFill = () => {
-    setEmail(DEFAULT_USER.email);
-    setPassword('Aspirant@2026');
-    setError('');
   };
 
   return (
@@ -127,14 +120,6 @@ export function LoginPage() {
               className="w-full rounded-lg bg-[#0f2342] py-2.5 text-sm font-semibold text-white hover:bg-[#16325c] disabled:opacity-60 transition-colors dark:bg-blue-600 dark:hover:bg-blue-500 cursor-pointer"
             >
               {loading ? 'Signing in...' : 'Sign In'}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleDemoFill}
-              className="w-full rounded-lg border border-slate-200 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
-            >
-              Use Demo Student Credentials
             </button>
           </form>
 
