@@ -1,17 +1,20 @@
 import { Link } from 'react-router-dom';
 import logoImg from '../../assets/logo.png';
+import logoDarkImg from '../../assets/logo-dark.png';
 
 export function Logo({ to = '/', variant = 'text', size = 'md' }) {
   if (variant === 'navbar') {
     return (
-      <Link
-        to={to}
-        className="inline-flex items-center focus:outline-none dark:bg-white dark:px-2.5 dark:py-1"
-      >
+      <Link to={to} className="inline-flex items-center focus:outline-none">
         <img
           src={logoImg}
           alt="AspirantsCafe"
-          className="h-6 sm:h-7 w-auto object-contain"
+          className="h-6 sm:h-7 w-auto object-contain dark:hidden"
+        />
+        <img
+          src={logoDarkImg}
+          alt="AspirantsCafe"
+          className="hidden dark:block h-6 sm:h-7 w-auto object-contain"
         />
       </Link>
     );
