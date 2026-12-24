@@ -4,6 +4,8 @@ import {
   Upload,
   User,
   Home,
+  BookOpen,
+  Settings,
   X,
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
@@ -14,8 +16,14 @@ export function Sidebar({ isOpen, onClose }) {
 
   const sidebarItems = [
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/catalogue', label: 'Course Catalogue', icon: BookOpen },
     { to: '/resources', label: 'Resource Library', icon: Library },
-    ...(isAdmin ? [{ to: '/upload', label: 'Upload Resource', icon: Upload }] : []),
+    ...(isAdmin
+      ? [
+          { to: '/upload', label: 'Upload Resource', icon: Upload },
+          { to: '/admin/catalogue', label: 'Manage Catalogue', icon: Settings },
+        ]
+      : []),
     { to: '/profile', label: 'My Profile', icon: User },
     { to: '/', label: 'Public Homepage', icon: Home },
   ];

@@ -21,6 +21,10 @@ export function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/catalogue" element={<CataloguePage />} />
+          <Route path="/catalogue/course/:courseId" element={<CourseDetailPage />} />
+          <Route path="/catalogue/subject/:subjectId" element={<SubjectDetailPage />} />
+          <Route path="/admin/catalogue" element={<AdminCataloguePage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/resources" element={<ResourceLibraryPage />} />
           <Route path="/resources/:id" element={<ResourceDetailsPage />} />
@@ -29,10 +33,6 @@ export function App() {
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/catalogue" element={<CataloguePage />} />
-          <Route path="/catalogue/course/:courseId" element={<CourseDetailPage />} />
-          <Route path="/catalogue/subject/:subjectId" element={<SubjectDetailPage />} />
-          <Route path="/admin" element={<AdminCataloguePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         <ToastContainer />

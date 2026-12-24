@@ -9,7 +9,8 @@ import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Shield } from 'lucide-react';
 import { AppLayout } from '../components/layout/AppLayout';
-import { CATEGORIES, SEMESTERS } from '../data/mockData';
+import { SEMESTERS } from '../data/mockData';
+import { RESOURCE_TYPES } from '../data/catalogueSeed';
 import { useApp } from '../hooks/useApp';
 import { formatFileSize } from '../utils/formatters';
 
@@ -17,7 +18,7 @@ const ALLOWED_EXTENSIONS = ['pdf', 'docx', 'ppt', 'pptx', 'png', 'jpg', 'jpeg', 
 const MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024;
 
 export function UploadResourcePage() {
-  const { user, isAdmin, addResource, addToast } = useApp();
+  const { user, isAdmin, catalogue, addResource, addToast } = useApp();
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
 
@@ -27,10 +28,21 @@ export function UploadResourcePage() {
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [category, setCategory] = useState(CATEGORIES[0].name);
+  const [category, setCategory] = useState(
+    () => catalogue.categories[0]?.name || 'Engineering & Technology'
+  );
+  const [courseId, setCourseId] = useState(
+    () => catalogue.courses[0]?.id || 'crs-btech'
+  );
+  const [branch, setBranch] = useState('');
+  const [universityId, setUniversityId] = useState(
+    () => catalogue.universities[0]?.id || 'uni-rgpv'
+  );
   const [subject, setSubject] = useState('');
-  const [course, setCourse] = useState('');
   const [semester, setSemester] = useState(SEMESTERS[0]);
+  const [academicYear, setAcademicYear] = useState('2025-26');
+  const [resourceType, setResourceType] = useState(RESOURCE_TYPES[0]);
+  const [unitNumber, setUnitNumber] = useState('');
   const [tagsInput, setTagsInput] = useState('');
 
   const [formError, setFormError] = useState('');
@@ -87,10 +99,13 @@ export function UploadResourcePage() {
       setFormError('Please provide a brief description (at least 15 characters).');
       return;
     }
-    if (!subject.trim() || !course.trim()) {
-      setFormError('Subject and Course / Branch are required.');
+    if (!subject.trim()) {
+      setFormError('Subject name is required.');
       return;
     }
+
+    const selectedCourseObj = catalogue.courses.find((c) => c.id === courseId);
+    const selectedUniObj = catalogue.universities.find((u) => u.id === universityId);
 
     setIsUploading(true);
     setUploadProgress(10);
@@ -121,14 +136,22 @@ export function UploadResourcePage() {
           description: description.trim(),
           category,
           subject: subject.trim(),
-          course: course.trim(),
+          course: selectedCourseObj?.abbreviation || 'UG Course',
+          courseId,
+          branch: branch.trim() || 'General',
+          university: selectedUniObj?.shortName || '',
+          universityId,
           semester,
+          academicYear: academicYear.trim(),
+          resourceType,
+          unitNumber: unitNumber.trim(),
+          verificationStatus: 'Verified',
           fileType: ext,
           fileSize: selectedFile.size,
           fileName: selectedFile.name,
-          uploadedBy: user?.name || 'Contributor',
+          uploadedBy: user?.name || 'Site Admin',
           uploadedByEmail: user?.email || '',
-          uploaderRole: user?.role || 'Student Contributor',
+          uploaderRole: user?.role || 'Administrator',
           tags: parsedTags.length > 0 ? parsedTags : [subject.trim(), category],
         },
         selectedFile
@@ -144,7 +167,8 @@ export function UploadResourcePage() {
     setTitle('');
     setDescription('');
     setSubject('');
-    setCourse('');
+    setBranch('');
+    setUnitNumber('');
     setTagsInput('');
     setUploadProgress(0);
     setCreatedResourceId(null);
@@ -343,9 +367,50 @@ export function UploadResourcePage() {
                   onChange={(e) => setCategory(e.target.value)}
                   className={inputClass}
                 >
-                  {CATEGORIES.map((c) => (
+                  {catalogue.categories.map((c) => (
                     <option key={c.id} value={c.name}>
-                      {c.name}
+                      {c.code}. {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className={labelClass}>Course *</label>
+                <select
+                  value={courseId}
+                  onChange={(e) => setCourseId(e.target.value)}
+                  className={inputClass}
+                >
+                  {catalogue.courses.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.abbreviation} — {c.fullName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className={labelClass}>Branch / Specialisation</label>
+                <input
+                  type="text"
+                  value={branch}
+                  onChange={(e) => setBranch(e.target.value)}
+                  placeholder="e.g., Computer Science Engineering"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass}>University *</label>
+                <select
+                  value={universityId}
+                  onChange={(e) => setUniversityId(e.target.value)}
+                  className={inputClass}
+                >
+                  {catalogue.universities.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.shortName} — {u.fullName}
                     </option>
                   ))}
                 </select>
@@ -357,24 +422,28 @@ export function UploadResourcePage() {
                   type="text"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  placeholder="e.g., Computer Networks"
+                  placeholder="e.g., Data Structures"
                   className={inputClass}
                 />
               </div>
 
               <div>
-                <label className={labelClass}>Course / Branch *</label>
-                <input
-                  type="text"
-                  value={course}
-                  onChange={(e) => setCourse(e.target.value)}
-                  placeholder="e.g., B.Tech CSE / GATE"
+                <label className={labelClass}>Resource Type *</label>
+                <select
+                  value={resourceType}
+                  onChange={(e) => setResourceType(e.target.value)}
                   className={inputClass}
-                />
+                >
+                  {RESOURCE_TYPES.map((rt) => (
+                    <option key={rt} value={rt}>
+                      {rt}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
-                <label className={labelClass}>Semester</label>
+                <label className={labelClass}>Semester / Year</label>
                 <select
                   value={semester}
                   onChange={(e) => setSemester(e.target.value)}
@@ -388,13 +457,35 @@ export function UploadResourcePage() {
                 </select>
               </div>
 
-              <div className="sm:col-span-2">
+              <div>
+                <label className={labelClass}>Academic Year</label>
+                <input
+                  type="text"
+                  value={academicYear}
+                  onChange={(e) => setAcademicYear(e.target.value)}
+                  placeholder="e.g., 2025-26"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass}>Unit Number (Optional)</label>
+                <input
+                  type="text"
+                  value={unitNumber}
+                  onChange={(e) => setUnitNumber(e.target.value)}
+                  placeholder="e.g., Unit 1"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
                 <label className={labelClass}>Tags (comma-separated)</label>
                 <input
                   type="text"
                   value={tagsInput}
                   onChange={(e) => setTagsInput(e.target.value)}
-                  placeholder="e.g., TCP/IP, Unit 3, University Exam"
+                  placeholder="e.g., PYQ, Solved, CBCS"
                   className={inputClass}
                 />
               </div>

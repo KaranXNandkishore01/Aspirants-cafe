@@ -20,9 +20,15 @@ export function Navbar({ onToggleSidebar, showSidebarToggle = false }) {
 
   const navLinks = [
     { to: '/', label: 'Home' },
+    { to: '/catalogue', label: 'Courses' },
     { to: '/resources', label: 'Library' },
     { to: '/dashboard', label: 'Dashboard' },
-    ...(isAdmin ? [{ to: '/upload', label: 'Upload' }] : []),
+    ...(isAdmin
+      ? [
+          { to: '/upload', label: 'Upload' },
+          { to: '/admin/catalogue', label: 'Admin' },
+        ]
+      : []),
   ];
 
   const handleLogout = () => {

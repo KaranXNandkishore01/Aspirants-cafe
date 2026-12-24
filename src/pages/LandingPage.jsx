@@ -5,34 +5,36 @@ import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
 import { SearchBar } from '../components/common/SearchBar';
 import { ResourceCard } from '../components/resources/ResourceCard';
-import { CATEGORIES, PLATFORM_BENEFITS } from '../data/mockData';
+import { PLATFORM_BENEFITS } from '../data/mockData';
 import { useApp } from '../hooks/useApp';
 
 export function LandingPage() {
   const [searchQuery, setSearchQuery] = useState('');
-  const { resources, isAdmin } = useApp();
+  const { resources, catalogue, isAdmin } = useApp();
   const navigate = useNavigate();
 
   const handleSearch = (query) => {
     const trimmed = query.trim();
     navigate(
-      trimmed ? `/resources?q=${encodeURIComponent(trimmed)}` : '/resources'
+      trimmed ? `/catalogue?q=${encodeURIComponent(trimmed)}` : '/catalogue'
     );
   };
+
+  const activeCategories = catalogue.categories.filter((c) => c.active !== false);
+  const activeCourses = catalogue.courses.filter((c) => c.active !== false);
+  const activeUniversities = catalogue.universities.filter((u) => u.active !== false);
 
   const recentResources = [...resources]
     .sort((a, b) => new Date(b.uploadDate) - new Date(a.uploadDate))
     .slice(0, 3);
 
   const featuredResources = resources.filter((r) => r.featured).slice(0, 3);
-  const totalDownloads = resources.reduce((acc, r) => acc + (r.downloads || 0), 0);
-  const uniqueSubjects = new Set(resources.map((r) => r.subject)).size;
 
   const platformStats = [
-    { index: '01', label: 'Published Resources', value: resources.length },
-    { index: '02', label: 'Academic Resources', value: CATEGORIES.length },
-    { index: '03', label: 'Subjects Indexed', value: uniqueSubjects },
-    { index: '04', label: 'Total Downloads', value: totalDownloads },
+    { index: '01', label: 'Course Categories', value: activeCategories.length },
+    { index: '02', label: 'UG Courses', value: activeCourses.length },
+    { index: '03', label: 'Universities', value: activeUniversities.length },
+    { index: '04', label: 'Published Resources', value: resources.length },
   ];
 
   return (
@@ -75,11 +77,11 @@ export function LandingPage() {
 
                 <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
                   <Link
-                    to="/resources"
+                    to="/catalogue"
                     className="inline-flex min-h-[44px] items-center justify-center gap-2 bg-[#2563EB] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8] transition-colors"
                   >
                     <Compass className="h-4 w-4" />
-                    Explore Resources
+                    Explore Courses
                   </Link>
                   {isAdmin && (
                     <Link
@@ -136,34 +138,33 @@ export function LandingPage() {
             </div>
             <div className="md:col-span-4 md:text-right">
               <Link
-                to="/resources"
+                to="/catalogue"
                 className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2563EB] hover:text-[#1D4ED8]"
               >
-                Full Directory
+                Full Catalogue
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 border-t border-l border-[#D9D9D9] dark:border-[#2E2E2E]">
-            {CATEGORIES.map((cat, idx) => {
-              const categoryCount = resources.filter(
-                (r) => r.category === cat.name
+            {activeCategories.map((cat) => {
+              const courseCount = activeCourses.filter((c) =>
+                (c.categoryIds || []).includes(cat.id)
               ).length;
-              const num = String(idx + 1).padStart(2, '0');
               return (
                 <Link
                   key={cat.id}
-                  to={`/resources?category=${encodeURIComponent(cat.name)}`}
+                  to={`/catalogue?category=${encodeURIComponent(cat.id)}`}
                   className="group flex flex-col justify-between border-r border-b border-[#D9D9D9] bg-[#FFFFFF] p-6 transition-colors hover:bg-[#EFF6FF] dark:border-[#2E2E2E] dark:bg-[#111111] dark:hover:bg-[#1D4ED8]/15"
                 >
                   <div>
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-bold tracking-widest text-[#2563EB]">
-                        {num}
+                        {cat.code}
                       </span>
                       <span className="text-[11px] uppercase tracking-wider text-[#777777]">
-                        {categoryCount} {categoryCount === 1 ? 'file' : 'files'}
+                        {courseCount} {courseCount === 1 ? 'course' : 'courses'}
                       </span>
                     </div>
                     <h3 className="mt-4 text-base font-bold text-[#111111] group-hover:text-[#2563EB] dark:text-white">

@@ -4,24 +4,24 @@ import { useSearchParams } from 'react-router-dom';
 import { AppLayout } from '../components/layout/AppLayout';
 import { SearchBar } from '../components/common/SearchBar';
 import { ResourceCard } from '../components/resources/ResourceCard';
-import { CATEGORIES, FILE_TYPES, SEMESTERS } from '../data/mockData';
+import { FILE_TYPES, SEMESTERS } from '../data/mockData';
 import { RESOURCE_TYPES } from '../data/catalogueSeed';
 import { useApp } from '../hooks/useApp';
 
 const PAGE_SIZE = 6;
 
 export function ResourceLibraryPage() {
-  const { resources } = useApp();
+  const { resources, catalogue } = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [search, setSearch] = useState(() => searchParams.get('q') || '');
   const [category, setCategory] = useState(
     () => searchParams.get('category') || 'All'
   );
-  const [subject, setSubject] = useState('All');
+  const [university, setUniversity] = useState('All');
+  const [resourceType, setResourceType] = useState('All');
   const [semester, setSemester] = useState('All');
   const [fileType, setFileType] = useState('All');
-  const [resourceType, setResourceType] = useState('All');
   const [sortBy, setSortBy] = useState('latest');
   const [viewMode, setViewMode] = useState('grid');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -33,11 +33,6 @@ export function ResourceLibraryPage() {
     if (catParam !== null) setCategory(catParam);
   }, [searchParams]);
 
-  const subjects = useMemo(() => {
-    const unique = Array.from(new Set(resources.map((r) => r.subject))).sort();
-    return ['All', ...unique];
-  }, [resources]);
-
   const filteredResources = useMemo(() => {
     const query = search.trim().toLowerCase();
 
@@ -46,26 +41,31 @@ export function ResourceLibraryPage() {
         !query ||
         res.title.toLowerCase().includes(query) ||
         res.description.toLowerCase().includes(query) ||
-        res.subject.toLowerCase().includes(query) ||
-        res.category.toLowerCase().includes(query) ||
+        (res.subject || '').toLowerCase().includes(query) ||
+        (res.course || '').toLowerCase().includes(query) ||
+        (res.university || '').toLowerCase().includes(query) ||
+        (res.category || '').toLowerCase().includes(query) ||
         (res.tags || []).some((t) => t.toLowerCase().includes(query));
 
       const matchesCategory = category === 'All' || res.category === category;
-      const matchesSubject = subject === 'All' || res.subject === subject;
+      const matchesUni =
+        university === 'All' ||
+        res.universityId === university ||
+        res.university === university;
+      const matchesResType =
+        resourceType === 'All' || res.resourceType === resourceType;
       const matchesSemester = semester === 'All' || res.semester === semester;
       const matchesType =
         fileType === 'All' ||
         res.fileType.toUpperCase() === fileType.toUpperCase();
-      const matchesResourceType =
-        resourceType === 'All' || res.resourceType === resourceType;
 
       return (
         matchesSearch &&
         matchesCategory &&
-        matchesSubject &&
+        matchesUni &&
+        matchesResType &&
         matchesSemester &&
-        matchesType &&
-        matchesResourceType
+        matchesType
       );
     });
 
@@ -75,7 +75,16 @@ export function ResourceLibraryPage() {
     return [...list].sort(
       (a, b) => new Date(b.uploadDate) - new Date(a.uploadDate)
     );
-  }, [resources, search, category, subject, semester, fileType, resourceType, sortBy]);
+  }, [
+    resources,
+    search,
+    category,
+    university,
+    resourceType,
+    semester,
+    fileType,
+    sortBy,
+  ]);
 
   const visibleResources = filteredResources.slice(0, visibleCount);
   const hasMore = visibleCount < filteredResources.length;
@@ -83,10 +92,10 @@ export function ResourceLibraryPage() {
   const resetFilters = () => {
     setSearch('');
     setCategory('All');
-    setSubject('All');
+    setUniversity('All');
+    setResourceType('All');
     setSemester('All');
     setFileType('All');
-    setResourceType('All');
     setSortBy('latest');
     setVisibleCount(PAGE_SIZE);
     setSearchParams({});
@@ -171,7 +180,7 @@ export function ResourceLibraryPage() {
             </select>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
             <select
               value={category}
               onChange={(e) => {
@@ -182,7 +191,7 @@ export function ResourceLibraryPage() {
               className={selectClass(category !== 'All')}
             >
               <option value="All">All Categories</option>
-              {CATEGORIES.map((c) => (
+              {catalogue.categories.map((c) => (
                 <option key={c.id} value={c.name}>
                   {c.name}
                 </option>
@@ -190,17 +199,35 @@ export function ResourceLibraryPage() {
             </select>
 
             <select
-              value={subject}
+              value={university}
               onChange={(e) => {
-                setSubject(e.target.value);
+                setUniversity(e.target.value);
                 setVisibleCount(PAGE_SIZE);
               }}
-              aria-label="Filter by subject"
-              className={selectClass(subject !== 'All')}
+              aria-label="Filter by university"
+              className={selectClass(university !== 'All')}
             >
-              {subjects.map((subj) => (
-                <option key={subj} value={subj}>
-                  {subj === 'All' ? 'All Subjects' : subj}
+              <option value="All">All Universities</option>
+              {catalogue.universities.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.shortName}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={resourceType}
+              onChange={(e) => {
+                setResourceType(e.target.value);
+                setVisibleCount(PAGE_SIZE);
+              }}
+              aria-label="Filter by resource type"
+              className={selectClass(resourceType !== 'All')}
+            >
+              <option value="All">All Resource Types</option>
+              {RESOURCE_TYPES.map((rt) => (
+                <option key={rt} value={rt}>
+                  {rt}
                 </option>
               ))}
             </select>
@@ -235,23 +262,6 @@ export function ResourceLibraryPage() {
               {FILE_TYPES.map((ft) => (
                 <option key={ft} value={ft}>
                   {ft}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={resourceType}
-              onChange={(e) => {
-                setResourceType(e.target.value);
-                setVisibleCount(PAGE_SIZE);
-              }}
-              aria-label="Filter by resource type"
-              className={selectClass(resourceType !== 'All')}
-            >
-              <option value="All">All Resource Types</option>
-              {RESOURCE_TYPES.map((rt) => (
-                <option key={rt} value={rt}>
-                  {rt}
                 </option>
               ))}
             </select>

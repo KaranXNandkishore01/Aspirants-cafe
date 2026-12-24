@@ -21,6 +21,11 @@ export function Footer() {
             </h3>
             <ul className="mt-3 space-y-2 text-sm text-[#777777]">
               <li>
+                <Link to="/catalogue" className="hover:text-[#2563EB]">
+                  Course Catalogue
+                </Link>
+              </li>
+              <li>
                 <Link to="/resources" className="hover:text-[#2563EB]">
                   Resource Library
                 </Link>

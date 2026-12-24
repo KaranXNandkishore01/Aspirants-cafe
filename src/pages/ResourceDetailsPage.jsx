@@ -125,6 +125,21 @@ export function ResourceDetailsPage() {
   const metaRows = [
     { label: 'Subject', value: resource.subject },
     { label: 'Course', value: resource.course },
+    ...(resource.branch ? [{ label: 'Branch', value: resource.branch }] : []),
+    ...(resource.university
+      ? [{ label: 'University', value: resource.university }]
+      : []),
+    ...(resource.resourceType
+      ? [{ label: 'Resource Type', value: resource.resourceType }]
+      : []),
+    ...(resource.academicYear
+      ? [{ label: 'Academic Year', value: resource.academicYear }]
+      : []),
+    ...(resource.unitNumber ? [{ label: 'Unit', value: resource.unitNumber }] : []),
+    {
+      label: 'Verification',
+      value: resource.verificationStatus || 'Verified',
+    },
     {
       label: 'Format & Size',
       value: `${resource.fileType} • ${formatFileSize(resource.fileSize)}`,
