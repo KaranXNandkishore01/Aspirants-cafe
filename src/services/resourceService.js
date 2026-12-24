@@ -48,20 +48,28 @@ export const resourceService = {
       downloads: 0,
       views: 1,
       featured: false,
-      verificationStatus: newResource.verificationStatus || 'pending',
     };
     const updated = [created, ...all];
     localStorage.setItem(RESOURCES_KEY, JSON.stringify(updated));
     return created;
   },
 
-  updateVerificationStatus(resourceId, status) {
+  updateResource(resourceId, updates) {
     const all = this.getAllResources();
-    const updated = all.map((r) =>
-      r.id === resourceId ? { ...r, verificationStatus: status } : r
-    );
-    localStorage.setItem(RESOURCES_KEY, JSON.stringify(updated));
-    return updated;
+    let updatedItem = null;
+    const next = all.map((r) => {
+      if (r.id === resourceId) {
+        updatedItem = {
+          ...r,
+          ...updates,
+          updatedDate: new Date().toISOString().split('T')[0],
+        };
+        return updatedItem;
+      }
+      return r;
+    });
+    localStorage.setItem(RESOURCES_KEY, JSON.stringify(next));
+    return updatedItem;
   },
 
   recordDownload(resourceId, userEmail = 'guest') {

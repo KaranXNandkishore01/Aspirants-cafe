@@ -8,7 +8,7 @@ import { useApp } from '../hooks/useApp';
 import { formatDate, formatFileSize } from '../utils/formatters';
 
 export function ProfilePage() {
-  const { user, resources, downloadHistory, updateProfile } = useApp();
+  const { user, isAdmin, resources, downloadHistory, updateProfile } = useApp();
 
   const activeUser = user || DEFAULT_USER;
 
@@ -174,12 +174,14 @@ export function ProfilePage() {
                 <h2 className="text-lg font-extrabold text-[#111111] dark:text-white">
                   Uploaded Resources ({uploadedResources.length})
                 </h2>
-                <Link
-                  to="/upload"
-                  className="text-xs font-bold uppercase tracking-wider text-[#2563EB] hover:text-[#1D4ED8]"
-                >
-                  + Upload New
-                </Link>
+                {isAdmin && (
+                  <Link
+                    to="/upload"
+                    className="text-xs font-bold uppercase tracking-wider text-[#2563EB] hover:text-[#1D4ED8]"
+                  >
+                    + Upload New
+                  </Link>
+                )}
               </div>
               {uploadedResources.length > 0 ? (
                 <div className="border-t border-x border-[#D9D9D9] dark:border-[#2E2E2E]">

@@ -14,16 +14,15 @@ import { Logo } from '../common/Logo';
 import { useApp } from '../../hooks/useApp';
 
 export function Navbar({ onToggleSidebar, showSidebarToggle = false }) {
-  const { user, theme, toggleTheme, logout } = useApp();
+  const { user, isAdmin, theme, toggleTheme, logout } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
 
   const navLinks = [
     { to: '/', label: 'Home' },
-    { to: '/catalogue', label: 'Catalogue' },
     { to: '/resources', label: 'Library' },
     { to: '/dashboard', label: 'Dashboard' },
-    { to: '/upload', label: 'Upload' },
+    ...(isAdmin ? [{ to: '/upload', label: 'Upload' }] : []),
   ];
 
   const handleLogout = () => {
@@ -83,13 +82,15 @@ export function Navbar({ onToggleSidebar, showSidebarToggle = false }) {
             )}
           </button>
 
-          <Link
-            to="/upload"
-            className="hidden sm:inline-flex items-center gap-1.5 border border-[#D9D9D9] bg-[#FFFFFF] px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-[#111111] hover:border-[#2563EB] hover:text-[#2563EB] dark:border-[#333333] dark:bg-[#181818] dark:text-white"
-          >
-            <Upload className="h-3.5 w-3.5" />
-            Share
-          </Link>
+          {isAdmin && (
+            <Link
+              to="/upload"
+              className="hidden sm:inline-flex items-center gap-1.5 border border-[#D9D9D9] bg-[#FFFFFF] px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-[#111111] hover:border-[#2563EB] hover:text-[#2563EB] dark:border-[#333333] dark:bg-[#181818] dark:text-white"
+            >
+              <Upload className="h-3.5 w-3.5" />
+              Upload
+            </Link>
+          )}
 
           {user ? (
             <div className="hidden md:flex items-center gap-2">

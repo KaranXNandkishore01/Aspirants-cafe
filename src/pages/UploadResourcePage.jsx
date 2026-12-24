@@ -6,10 +6,10 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { Shield } from 'lucide-react';
 import { AppLayout } from '../components/layout/AppLayout';
 import { CATEGORIES, SEMESTERS } from '../data/mockData';
-import { RESOURCE_TYPES } from '../data/catalogueSeed';
 import { useApp } from '../hooks/useApp';
 import { formatFileSize } from '../utils/formatters';
 
@@ -17,15 +17,9 @@ const ALLOWED_EXTENSIONS = ['pdf', 'docx', 'ppt', 'pptx', 'png', 'jpg', 'jpeg', 
 const MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024;
 
 export function UploadResourcePage() {
-  const { user, catalogue, addResource, addToast } = useApp();
+  const { user, isAdmin, addResource, addToast } = useApp();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   const fileInputRef = useRef(null);
-
-  const initialCourseId = searchParams.get('courseId') || '';
-  const initialCourseObj = (catalogue.courses || []).find(
-    (c) => c.id === initialCourseId
-  );
 
   const [dragActive, setDragActive] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
@@ -34,18 +28,8 @@ export function UploadResourcePage() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState(CATEGORIES[0].name);
-  const [subject, setSubject] = useState(
-    () => searchParams.get('subject') || ''
-  );
-  const [courseId, setCourseId] = useState(initialCourseId);
-  const [course, setCourse] = useState(
-    initialCourseObj ? initialCourseObj.abbreviation : ''
-  );
-  const [branch, setBranch] = useState('');
-  const [universityId, setUniversityId] = useState('');
-  const [resourceType, setResourceType] = useState(RESOURCE_TYPES[0]);
-  const [academicYear, setAcademicYear] = useState('2026-27');
-  const [unitNumber, setUnitNumber] = useState('');
+  const [subject, setSubject] = useState('');
+  const [course, setCourse] = useState('');
   const [semester, setSemester] = useState(SEMESTERS[0]);
   const [tagsInput, setTagsInput] = useState('');
 
@@ -137,13 +121,7 @@ export function UploadResourcePage() {
           description: description.trim(),
           category,
           subject: subject.trim(),
-          courseId,
           course: course.trim(),
-          branch: branch.trim(),
-          universityId,
-          resourceType,
-          academicYear: academicYear.trim(),
-          unitNumber: unitNumber.trim(),
           semester,
           fileType: ext,
           fileSize: selectedFile.size,
@@ -184,6 +162,39 @@ export function UploadResourcePage() {
 
   const labelClass =
     'block text-[11px] font-bold uppercase tracking-[0.08em] text-[#777777] mb-2';
+
+  if (!isAdmin) {
+    return (
+      <AppLayout>
+        <div className="mx-auto max-w-2xl border border-[#D9D9D9] bg-[#FFFFFF] p-10 text-center dark:border-[#2E2E2E] dark:bg-[#181818]">
+          <Shield className="mx-auto h-9 w-9 text-[#2563EB]" />
+          <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.12em] text-[#2563EB]">
+            Restricted Access
+          </p>
+          <h1 className="mt-2 text-2xl font-extrabold text-[#111111] dark:text-white">
+            Admin Access Required
+          </h1>
+          <p className="mt-2 text-sm text-[#777777]">
+            Only administrators can upload or update notes and academic resources. Public users can browse, view, and download published materials.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              to="/resources"
+              className="bg-[#2563EB] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8]"
+            >
+              Browse Library
+            </Link>
+            <Link
+              to="/login"
+              className="border border-[#111111] bg-[#FFFFFF] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#111111] hover:border-[#2563EB] hover:text-[#2563EB] dark:border-[#333333] dark:bg-[#111111] dark:text-white"
+            >
+              Sign In as Admin
+            </Link>
+          </div>
+        </div>
+      </AppLayout>
+    );
+  }
 
   return (
     <AppLayout>
@@ -352,103 +363,14 @@ export function UploadResourcePage() {
               </div>
 
               <div>
-                <label className={labelClass}>Course / Degree *</label>
-                <select
-                  value={courseId}
-                  onChange={(e) => {
-                    const id = e.target.value;
-                    setCourseId(id);
-                    const found = (catalogue.courses || []).find(
-                      (c) => c.id === id
-                    );
-                    if (found) setCourse(found.abbreviation);
-                  }}
-                  className={inputClass}
-                >
-                  <option value="">Select or type below</option>
-                  {(catalogue.courses || [])
-                    .filter((c) => c.active !== false)
-                    .map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.abbreviation} — {c.fullName}
-                      </option>
-                    ))}
-                </select>
-              </div>
-
-              <div>
-                <label className={labelClass}>Course Name / Abbreviation *</label>
+                <label className={labelClass}>Course / Branch *</label>
                 <input
                   type="text"
                   value={course}
                   onChange={(e) => setCourse(e.target.value)}
-                  placeholder="e.g., B.Tech / B.Sc."
+                  placeholder="e.g., B.Tech CSE / GATE"
                   className={inputClass}
                 />
-              </div>
-
-              <div>
-                <label className={labelClass}>Branch / Specialisation</label>
-                <input
-                  type="text"
-                  value={branch}
-                  onChange={(e) => setBranch(e.target.value)}
-                  placeholder="e.g., Computer Science Engineering"
-                  className={inputClass}
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>University</label>
-                <select
-                  value={universityId}
-                  onChange={(e) => setUniversityId(e.target.value)}
-                  className={inputClass}
-                >
-                  <option value="">All / General</option>
-                  {(catalogue.universities || [])
-                    .filter((u) => u.active !== false)
-                    .map((u) => (
-                      <option key={u.id} value={u.id}>
-                        {u.abbreviation} — {u.name}
-                      </option>
-                    ))}
-                </select>
-              </div>
-
-              <div>
-                <label className={labelClass}>Resource Type</label>
-                <select
-                  value={resourceType}
-                  onChange={(e) => setResourceType(e.target.value)}
-                  className={inputClass}
-                >
-                  {RESOURCE_TYPES.map((rt) => (
-                    <option key={rt} value={rt}>
-                      {rt}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className={labelClass}>Academic Year / Unit</label>
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    value={academicYear}
-                    onChange={(e) => setAcademicYear(e.target.value)}
-                    placeholder="2026-27"
-                    className={inputClass}
-                  />
-                  <input
-                    type="text"
-                    value={unitNumber}
-                    onChange={(e) => setUnitNumber(e.target.value)}
-                    placeholder="Unit (optional)"
-                    className={inputClass}
-                  />
-                </div>
               </div>
 
               <div>

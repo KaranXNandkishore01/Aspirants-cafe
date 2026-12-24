@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
 import { Logo } from '../common/Logo';
+import { useApp } from '../../hooks/useApp';
 
 export function Footer() {
+  const { isAdmin } = useApp();
   return (
     <footer className="border-t border-[#D9D9D9] bg-[#FFFFFF] dark:border-[#2E2E2E] dark:bg-[#111111]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -28,11 +30,13 @@ export function Footer() {
                   Student Dashboard
                 </Link>
               </li>
-              <li>
-                <Link to="/upload" className="hover:text-[#2563EB]">
-                  Upload Materials
-                </Link>
-              </li>
+              {isAdmin && (
+                <li>
+                  <Link to="/upload" className="hover:text-[#2563EB]">
+                    Upload Materials
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link to="/profile" className="hover:text-[#2563EB]">
                   Account Profile

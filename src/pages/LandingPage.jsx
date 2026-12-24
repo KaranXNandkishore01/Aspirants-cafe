@@ -10,7 +10,7 @@ import { useApp } from '../hooks/useApp';
 
 export function LandingPage() {
   const [searchQuery, setSearchQuery] = useState('');
-  const { resources } = useApp();
+  const { resources, isAdmin } = useApp();
   const navigate = useNavigate();
 
   const handleSearch = (query) => {
@@ -81,13 +81,15 @@ export function LandingPage() {
                     <Compass className="h-4 w-4" />
                     Explore Resources
                   </Link>
-                  <Link
-                    to="/upload"
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 border border-[#111111] bg-[#FFFFFF] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#111111] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors dark:border-[#444444] dark:bg-[#181818] dark:text-white"
-                  >
-                    <Upload className="h-4 w-4" />
-                    Upload Resource
-                  </Link>
+                  {isAdmin && (
+                    <Link
+                      to="/upload"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-2 border border-[#111111] bg-[#FFFFFF] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#111111] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors dark:border-[#444444] dark:bg-[#181818] dark:text-white"
+                    >
+                      <Upload className="h-4 w-4" />
+                      Upload Resource
+                    </Link>
+                  )}
                 </div>
               </div>
 
@@ -210,15 +212,17 @@ export function LandingPage() {
               ) : (
                 <div className="border border-[#D9D9D9] bg-[#FFFFFF] p-10 text-center dark:border-[#2E2E2E] dark:bg-[#181818]">
                   <p className="text-sm text-[#777777]">
-                    No featured resources published yet. Upload your original notes to populate the library.
+                    No featured resources published yet.
                   </p>
-                  <Link
-                    to="/upload"
-                    className="mt-4 inline-flex items-center gap-2 bg-[#2563EB] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8]"
-                  >
-                    <Upload className="h-3.5 w-3.5" />
-                    Upload Resource
-                  </Link>
+                  {isAdmin && (
+                    <Link
+                      to="/upload"
+                      className="mt-4 inline-flex items-center gap-2 bg-[#2563EB] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8]"
+                    >
+                      <Upload className="h-3.5 w-3.5" />
+                      Upload Resource
+                    </Link>
+                  )}
                 </div>
               )}
             </div>
@@ -236,15 +240,17 @@ export function LandingPage() {
                 Recently Uploaded
               </h2>
             </div>
-            <div className="md:col-span-4 md:text-right">
-              <Link
-                to="/upload"
-                className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2563EB] hover:text-[#1D4ED8]"
-              >
-                Contribute Material
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
+            {isAdmin && (
+              <div className="md:col-span-4 md:text-right">
+                <Link
+                  to="/upload"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2563EB] hover:text-[#1D4ED8]"
+                >
+                  Contribute Material
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            )}
           </div>
 
           <div className="mt-8">
@@ -257,15 +263,17 @@ export function LandingPage() {
             ) : (
               <div className="border border-[#D9D9D9] bg-[#F2F1ED] p-10 text-center dark:border-[#2E2E2E] dark:bg-[#181818]">
                 <p className="text-sm text-[#777777]">
-                  Your repository is clean and ready. Upload your first study note, assignment, or question bank.
+                  No study materials have been published yet.
                 </p>
-                <Link
-                  to="/upload"
-                  className="mt-4 inline-flex items-center gap-2 bg-[#2563EB] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8]"
-                >
-                  <Upload className="h-3.5 w-3.5" />
-                  Upload First Resource
-                </Link>
+                {isAdmin && (
+                  <Link
+                    to="/upload"
+                    className="mt-4 inline-flex items-center gap-2 bg-[#2563EB] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8]"
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    Upload First Resource
+                  </Link>
+                )}
               </div>
             )}
           </div>

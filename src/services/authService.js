@@ -31,16 +31,40 @@ export const authService = {
       (u) => u.email.toLowerCase() === email.toLowerCase()
     );
 
+    const isAdminEmail = email.trim().toLowerCase() === 'admin@aspirantscafe.edu';
+
     if (matched) {
       if (matched.password && matched.password !== password) {
         throw new Error('Invalid email or password.');
       }
       const { password: _pw, ...safeUser } = matched;
-      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(safeUser));
-      return safeUser;
+      const resolvedUser = {
+        ...safeUser,
+        accountType: safeUser.accountType || (isAdminEmail ? 'admin' : 'user'),
+      };
+      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(resolvedUser));
+      return resolvedUser;
     }
 
-    // Allow demo sign-in with any valid-looking credentials for smooth evaluation
+    if (isAdminEmail) {
+      if (password !== 'Admin@2026') {
+        throw new Error('Invalid admin password.');
+      }
+      const adminUser = {
+        ...DEFAULT_USER,
+        id: 'usr-admin-01',
+        name: 'Site Admin',
+        email: 'admin@aspirantscafe.edu',
+        role: 'Administrator',
+        institution: 'AspirantsCafe Editorial',
+        accountType: 'admin',
+        avatarInitials: 'SA',
+      };
+      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(adminUser));
+      return adminUser;
+    }
+
+    // Standard public user sign-in
     const namePart = email.split('@')[0].replace(/[._-]/g, ' ');
     const formattedName = namePart
       .split(' ')
@@ -48,13 +72,11 @@ export const authService = {
       .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
       .join(' ');
 
-    const demoUser = {
+    const publicUser = {
       ...DEFAULT_USER,
-      name:
-        email.toLowerCase() === DEFAULT_USER.email.toLowerCase()
-          ? DEFAULT_USER.name
-          : formattedName || 'Aspirant User',
+      name: formattedName || 'Aspirant User',
       email,
+      accountType: 'user',
       avatarInitials: (formattedName || 'AU')
         .split(' ')
         .map((n) => n[0])
@@ -63,8 +85,8 @@ export const authService = {
         .toUpperCase(),
     };
 
-    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(demoUser));
-    return demoUser;
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(publicUser));
+    return publicUser;
   },
 
   async signUp({ name, email, password, institution, role }) {
@@ -95,8 +117,9 @@ export const authService = {
       email: email.trim(),
       password,
       institution: institution?.trim() || 'AspirantsCafe Scholar',
-      role: role?.trim() || 'Undergraduate Aspirant',
-      bio: 'Passionate learner sharing curated notes and exam preparation resources.',
+      role: role?.trim() || 'Student',
+      accountType: 'user',
+      bio: 'Learner on AspirantsCafe.',
       joinedDate: new Date().toISOString().split('T')[0],
       avatarInitials: initials || 'AC',
       notificationsEnabled: true,

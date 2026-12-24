@@ -115,6 +115,18 @@ export function LoginPage() {
             >
               {loading ? 'Signing in...' : 'Sign In'}
             </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setEmail('admin@aspirantscafe.edu');
+                setPassword('Admin@2026');
+                setError('');
+              }}
+              className="w-full border border-[#D9D9D9] bg-[#F2F1ED] py-2.5 text-xs font-bold uppercase tracking-wider text-[#111111] hover:border-[#2563EB] hover:text-[#2563EB] dark:border-[#333333] dark:bg-[#111111] dark:text-white cursor-pointer"
+            >
+              Fill Admin Credentials
+            </button>
           </form>
 
           <p className="mt-6 pt-4 border-t border-[#D9D9D9] text-[11px] uppercase tracking-wider text-[#777777] dark:border-[#2E2E2E]">

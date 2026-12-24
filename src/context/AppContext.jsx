@@ -2,7 +2,6 @@ import { createContext, useCallback, useEffect, useState } from 'react';
 import { authService } from '../services/authService';
 import { resourceService } from '../services/resourceService';
 import { fileStorage } from '../services/fileStorage';
-import { catalogueService } from '../services/catalogueService';
 
 export const AppContext = createContext(null);
 
@@ -12,9 +11,6 @@ export function AppProvider({ children }) {
   const [user, setUser] = useState(() => authService.getCurrentUser());
   const [resources, setResources] = useState(() =>
     resourceService.getAllResources()
-  );
-  const [catalogue, setCatalogue] = useState(() =>
-    catalogueService.getCatalogue()
   );
   const [downloadHistory, setDownloadHistory] = useState(() =>
     resourceService.getDownloadHistory()
@@ -117,8 +113,18 @@ export function AppProvider({ children }) {
     [addToast]
   );
 
+  const isAdmin = user?.accountType === 'admin';
+
   const addResource = useCallback(
     async (payload, file) => {
+      if (!isAdmin) {
+        addToast({
+          type: 'error',
+          title: 'Admin access required',
+          message: 'Only administrators can upload notes and resources.',
+        });
+        throw new Error('Only administrators can upload notes and resources.');
+      }
       const created = resourceService.createResource(payload);
       if (file) {
         try {
@@ -135,7 +141,31 @@ export function AppProvider({ children }) {
       });
       return created;
     },
-    [addToast]
+    [isAdmin, addToast]
+  );
+
+  const updateResource = useCallback(
+    (resourceId, updates) => {
+      if (!isAdmin) {
+        addToast({
+          type: 'error',
+          title: 'Admin access required',
+          message: 'Only administrators can update notes and resources.',
+        });
+        throw new Error('Only administrators can update notes and resources.');
+      }
+      const updated = resourceService.updateResource(resourceId, updates);
+      setResources(resourceService.getAllResources());
+      if (updated) {
+        addToast({
+          type: 'success',
+          title: 'Resource updated',
+          message: `"${updated.title}" has been updated.`,
+        });
+      }
+      return updated;
+    },
+    [isAdmin, addToast]
   );
 
   const downloadResource = useCallback(
@@ -174,73 +204,12 @@ export function AppProvider({ children }) {
     setRecentIds(resourceService.getRecentIds());
   }, []);
 
-  const verifyResource = useCallback(
-    (resourceId, status) => {
-      resourceService.updateVerificationStatus(resourceId, status);
-      setResources(resourceService.getAllResources());
-      addToast({
-        type: 'success',
-        title: 'Verification updated',
-        message: `Resource marked as ${status}.`,
-      });
-    },
-    [addToast]
-  );
-
-  const upsertCatalogueItem = useCallback(
-    (collectionKey, item, uniqueFields = []) => {
-      const next = catalogueService.upsertEntity(collectionKey, item, uniqueFields);
-      setCatalogue(next);
-      addToast({
-        type: 'success',
-        title: 'Catalogue updated',
-        message: 'Entry saved successfully.',
-      });
-      return next;
-    },
-    [addToast]
-  );
-
-  const toggleCatalogueItem = useCallback((collectionKey, id) => {
-    const next = catalogueService.toggleActive(collectionKey, id);
-    setCatalogue(next);
-    return next;
-  }, []);
-
-  const deleteCatalogueItem = useCallback(
-    (collectionKey, id) => {
-      const next = catalogueService.deleteEntity(collectionKey, id);
-      setCatalogue(next);
-      addToast({
-        type: 'info',
-        title: 'Entry removed',
-        message: 'Catalogue entry deleted.',
-      });
-      return next;
-    },
-    [addToast]
-  );
-
-  const importCatalogueData = useCallback(
-    (payload, format) => {
-      const result = catalogueService.importData(payload, format);
-      setCatalogue(result.data);
-      addToast({
-        type: 'success',
-        title: 'Import complete',
-        message: `Imported ${result.importedCount} catalogue entries.`,
-      });
-      return result;
-    },
-    [addToast]
-  );
-
   return (
     <AppContext.Provider
       value={{
         user,
+        isAdmin,
         resources,
-        catalogue,
         downloadHistory,
         recentIds,
         theme,
@@ -253,13 +222,9 @@ export function AppProvider({ children }) {
         logout,
         updateProfile,
         addResource,
+        updateResource,
         downloadResource,
         recordView,
-        verifyResource,
-        upsertCatalogueItem,
-        toggleCatalogueItem,
-        deleteCatalogueItem,
-        importCatalogueData,
       }}
     >
       {children}

@@ -4,23 +4,21 @@ import {
   Upload,
   User,
   Home,
-  GraduationCap,
-  Sliders,
   X,
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
-
-const SIDEBAR_ITEMS = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/catalogue', label: 'Course Catalogue', icon: GraduationCap },
-  { to: '/resources', label: 'Resource Library', icon: Library },
-  { to: '/upload', label: 'Upload Resource', icon: Upload },
-  { to: '/admin', label: 'Admin Catalogue', icon: Sliders },
-  { to: '/profile', label: 'My Profile', icon: User },
-  { to: '/', label: 'Public Homepage', icon: Home },
-];
+import { useApp } from '../../hooks/useApp';
 
 export function Sidebar({ isOpen, onClose }) {
+  const { isAdmin } = useApp();
+
+  const sidebarItems = [
+    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/resources', label: 'Resource Library', icon: Library },
+    ...(isAdmin ? [{ to: '/upload', label: 'Upload Resource', icon: Upload }] : []),
+    { to: '/profile', label: 'My Profile', icon: User },
+    { to: '/', label: 'Public Homepage', icon: Home },
+  ];
   return (
     <>
       {isOpen && (
@@ -53,7 +51,7 @@ export function Sidebar({ isOpen, onClose }) {
           <p className="px-3 pb-3 text-[10px] font-bold uppercase tracking-[0.12em] text-[#777777]">
             Academic Index
           </p>
-          {SIDEBAR_ITEMS.map((item) => {
+          {sidebarItems.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink

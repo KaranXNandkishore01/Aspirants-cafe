@@ -6,7 +6,7 @@ import { useApp } from '../hooks/useApp';
 import { formatDate, formatNumber } from '../utils/formatters';
 
 export function DashboardPage() {
-  const { user, resources, downloadHistory, recentIds } = useApp();
+  const { user, isAdmin, resources, downloadHistory, recentIds } = useApp();
 
   const myUploads = user
     ? resources.filter(
@@ -63,13 +63,15 @@ export function DashboardPage() {
             >
               Browse Library
             </Link>
-            <Link
-              to="/upload"
-              className="inline-flex items-center gap-2 bg-[#2563EB] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8] transition-colors"
-            >
-              <Upload className="h-3.5 w-3.5" />
-              Quick Upload
-            </Link>
+            {isAdmin && (
+              <Link
+                to="/upload"
+                className="inline-flex items-center gap-2 bg-[#2563EB] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8] transition-colors"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                Quick Upload
+              </Link>
+            )}
           </div>
         </div>
 

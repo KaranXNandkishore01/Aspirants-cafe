@@ -1,8 +1,9 @@
-import { ArrowLeft, Download, ExternalLink, FileText } from 'lucide-react';
+import { ArrowLeft, Download, ExternalLink, FileText, Pencil, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AppLayout } from '../components/layout/AppLayout';
 import { ResourceCard } from '../components/resources/ResourceCard';
+import { CATEGORIES, SEMESTERS } from '../data/mockData';
 import { useApp } from '../hooks/useApp';
 import { resourceService } from '../services/resourceService';
 import { fileStorage } from '../services/fileStorage';
@@ -15,11 +16,54 @@ import {
 
 export function ResourceDetailsPage() {
   const { id } = useParams();
-  const { resources, downloadResource, recordView } = useApp();
+  const { resources, isAdmin, downloadResource, updateResource, recordView } = useApp();
 
   const resource = resources.find((r) => r.id === id);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [loadingPreview, setLoadingPreview] = useState(false);
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [editTitle, setEditTitle] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+  const [editCategory, setEditCategory] = useState('');
+  const [editSubject, setEditSubject] = useState('');
+  const [editCourse, setEditCourse] = useState('');
+  const [editSemester, setEditSemester] = useState('');
+  const [editTags, setEditTags] = useState('');
+  const [editFeatured, setEditFeatured] = useState(false);
+
+  const openEditMode = () => {
+    if (!resource || !isAdmin) return;
+    setEditTitle(resource.title || '');
+    setEditDescription(resource.description || '');
+    setEditCategory(resource.category || CATEGORIES[0].name);
+    setEditSubject(resource.subject || '');
+    setEditCourse(resource.course || '');
+    setEditSemester(resource.semester || SEMESTERS[0]);
+    setEditTags((resource.tags || []).join(', '));
+    setEditFeatured(Boolean(resource.featured));
+    setIsEditing(true);
+  };
+
+  const handleSaveEdit = (e) => {
+    e.preventDefault();
+    if (!isAdmin || !resource) return;
+    const parsedTags = editTags
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean);
+    updateResource(resource.id, {
+      title: editTitle.trim() || resource.title,
+      description: editDescription.trim() || resource.description,
+      category: editCategory,
+      subject: editSubject.trim() || resource.subject,
+      course: editCourse.trim() || resource.course,
+      semester: editSemester,
+      tags: parsedTags,
+      featured: editFeatured,
+    });
+    setIsEditing(false);
+  };
 
   useEffect(() => {
     if (resource) {
@@ -94,7 +138,7 @@ export function ResourceDetailsPage() {
   return (
     <AppLayout>
       <div className="space-y-10">
-        <div className="border-b border-[#D9D9D9] pb-4 dark:border-[#2E2E2E]">
+        <div className="border-b border-[#D9D9D9] pb-4 dark:border-[#2E2E2E] flex items-center justify-between gap-4">
           <Link
             to="/resources"
             className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2563EB] hover:text-[#1D4ED8]"
@@ -102,7 +146,151 @@ export function ResourceDetailsPage() {
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Directory
           </Link>
+
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => (isEditing ? setIsEditing(false) : openEditMode())}
+              className="inline-flex items-center gap-1.5 border border-[#111111] bg-[#FFFFFF] px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-[#111111] hover:border-[#2563EB] hover:text-[#2563EB] dark:border-[#333333] dark:bg-[#181818] dark:text-white cursor-pointer"
+            >
+              {isEditing ? (
+                <>
+                  <X className="h-3.5 w-3.5" />
+                  Cancel Edit
+                </>
+              ) : (
+                <>
+                  <Pencil className="h-3.5 w-3.5" />
+                  Edit Resource
+                </>
+              )}
+            </button>
+          )}
         </div>
+
+        {isAdmin && isEditing && (
+          <form
+            onSubmit={handleSaveEdit}
+            className="border border-[#2563EB] bg-[#FFFFFF] p-6 space-y-4 dark:bg-[#181818]"
+          >
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#2563EB]">
+              Admin Update Mode
+            </p>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label className="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#777777] mb-1.5">
+                  Title
+                </label>
+                <input
+                  type="text"
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  className="w-full border border-[#D9D9D9] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#2563EB] focus:outline-none dark:border-[#333333] dark:bg-[#111111] dark:text-white"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#777777] mb-1.5">
+                  Description
+                </label>
+                <textarea
+                  rows={3}
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                  className="w-full border border-[#D9D9D9] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#2563EB] focus:outline-none dark:border-[#333333] dark:bg-[#111111] dark:text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#777777] mb-1.5">
+                  Category
+                </label>
+                <select
+                  value={editCategory}
+                  onChange={(e) => setEditCategory(e.target.value)}
+                  className="w-full border border-[#D9D9D9] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#2563EB] focus:outline-none dark:border-[#333333] dark:bg-[#111111] dark:text-white"
+                >
+                  {CATEGORIES.map((c) => (
+                    <option key={c.id} value={c.name}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#777777] mb-1.5">
+                  Subject
+                </label>
+                <input
+                  type="text"
+                  value={editSubject}
+                  onChange={(e) => setEditSubject(e.target.value)}
+                  className="w-full border border-[#D9D9D9] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#2563EB] focus:outline-none dark:border-[#333333] dark:bg-[#111111] dark:text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#777777] mb-1.5">
+                  Course
+                </label>
+                <input
+                  type="text"
+                  value={editCourse}
+                  onChange={(e) => setEditCourse(e.target.value)}
+                  className="w-full border border-[#D9D9D9] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#2563EB] focus:outline-none dark:border-[#333333] dark:bg-[#111111] dark:text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#777777] mb-1.5">
+                  Semester
+                </label>
+                <select
+                  value={editSemester}
+                  onChange={(e) => setEditSemester(e.target.value)}
+                  className="w-full border border-[#D9D9D9] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#2563EB] focus:outline-none dark:border-[#333333] dark:bg-[#111111] dark:text-white"
+                >
+                  {SEMESTERS.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#777777] mb-1.5">
+                  Tags (comma-separated)
+                </label>
+                <input
+                  type="text"
+                  value={editTags}
+                  onChange={(e) => setEditTags(e.target.value)}
+                  className="w-full border border-[#D9D9D9] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#2563EB] focus:outline-none dark:border-[#333333] dark:bg-[#111111] dark:text-white"
+                />
+              </div>
+              <label className="sm:col-span-2 flex items-center gap-2.5 text-xs font-semibold text-[#111111] dark:text-white cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={editFeatured}
+                  onChange={(e) => setEditFeatured(e.target.checked)}
+                  className="h-4 w-4 accent-[#2563EB]"
+                />
+                Feature this resource on the homepage
+              </label>
+            </div>
+            <div className="flex justify-end gap-3 pt-2 border-t border-[#D9D9D9] dark:border-[#2E2E2E]">
+              <button
+                type="button"
+                onClick={() => setIsEditing(false)}
+                className="border border-[#D9D9D9] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#111111] dark:border-[#333333] dark:text-white cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="bg-[#2563EB] px-5 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8] cursor-pointer"
+              >
+                Save Changes
+              </button>
+            </div>
+          </form>
+        )}
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Main Editorial Column */}
