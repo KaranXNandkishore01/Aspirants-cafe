@@ -5,6 +5,7 @@ import { AppLayout } from '../components/layout/AppLayout';
 import { SearchBar } from '../components/common/SearchBar';
 import { ResourceCard } from '../components/resources/ResourceCard';
 import { CATEGORIES, FILE_TYPES, SEMESTERS } from '../data/mockData';
+import { RESOURCE_TYPES } from '../data/catalogueSeed';
 import { useApp } from '../hooks/useApp';
 
 const PAGE_SIZE = 6;
@@ -20,6 +21,7 @@ export function ResourceLibraryPage() {
   const [subject, setSubject] = useState('All');
   const [semester, setSemester] = useState('All');
   const [fileType, setFileType] = useState('All');
+  const [resourceType, setResourceType] = useState('All');
   const [sortBy, setSortBy] = useState('latest');
   const [viewMode, setViewMode] = useState('grid');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -54,13 +56,16 @@ export function ResourceLibraryPage() {
       const matchesType =
         fileType === 'All' ||
         res.fileType.toUpperCase() === fileType.toUpperCase();
+      const matchesResourceType =
+        resourceType === 'All' || res.resourceType === resourceType;
 
       return (
         matchesSearch &&
         matchesCategory &&
         matchesSubject &&
         matchesSemester &&
-        matchesType
+        matchesType &&
+        matchesResourceType
       );
     });
 
@@ -70,7 +75,7 @@ export function ResourceLibraryPage() {
     return [...list].sort(
       (a, b) => new Date(b.uploadDate) - new Date(a.uploadDate)
     );
-  }, [resources, search, category, subject, semester, fileType, sortBy]);
+  }, [resources, search, category, subject, semester, fileType, resourceType, sortBy]);
 
   const visibleResources = filteredResources.slice(0, visibleCount);
   const hasMore = visibleCount < filteredResources.length;
@@ -81,6 +86,7 @@ export function ResourceLibraryPage() {
     setSubject('All');
     setSemester('All');
     setFileType('All');
+    setResourceType('All');
     setSortBy('latest');
     setVisibleCount(PAGE_SIZE);
     setSearchParams({});
@@ -229,6 +235,23 @@ export function ResourceLibraryPage() {
               {FILE_TYPES.map((ft) => (
                 <option key={ft} value={ft}>
                   {ft}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={resourceType}
+              onChange={(e) => {
+                setResourceType(e.target.value);
+                setVisibleCount(PAGE_SIZE);
+              }}
+              aria-label="Filter by resource type"
+              className={selectClass(resourceType !== 'All')}
+            >
+              <option value="All">All Resource Types</option>
+              {RESOURCE_TYPES.map((rt) => (
+                <option key={rt} value={rt}>
+                  {rt}
                 </option>
               ))}
             </select>

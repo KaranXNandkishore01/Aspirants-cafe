@@ -4,14 +4,18 @@ import {
   Upload,
   User,
   Home,
+  GraduationCap,
+  Sliders,
   X,
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 
 const SIDEBAR_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/catalogue', label: 'Course Catalogue', icon: GraduationCap },
   { to: '/resources', label: 'Resource Library', icon: Library },
   { to: '/upload', label: 'Upload Resource', icon: Upload },
+  { to: '/admin', label: 'Admin Catalogue', icon: Sliders },
   { to: '/profile', label: 'My Profile', icon: User },
   { to: '/', label: 'Public Homepage', icon: Home },
 ];

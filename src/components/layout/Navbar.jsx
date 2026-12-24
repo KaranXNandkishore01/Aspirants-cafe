@@ -20,6 +20,7 @@ export function Navbar({ onToggleSidebar, showSidebarToggle = false }) {
 
   const navLinks = [
     { to: '/', label: 'Home' },
+    { to: '/catalogue', label: 'Catalogue' },
     { to: '/resources', label: 'Library' },
     { to: '/dashboard', label: 'Dashboard' },
     { to: '/upload', label: 'Upload' },

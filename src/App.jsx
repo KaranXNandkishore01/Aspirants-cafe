@@ -10,6 +10,10 @@ import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { CataloguePage } from './pages/CataloguePage';
+import { CourseDetailPage } from './pages/CourseDetailPage';
+import { SubjectDetailPage } from './pages/SubjectDetailPage';
+import { AdminCataloguePage } from './pages/AdminCataloguePage';
 
 export function App() {
   return (
@@ -25,6 +29,10 @@ export function App() {
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/catalogue" element={<CataloguePage />} />
+          <Route path="/catalogue/course/:courseId" element={<CourseDetailPage />} />
+          <Route path="/catalogue/subject/:subjectId" element={<SubjectDetailPage />} />
+          <Route path="/admin" element={<AdminCataloguePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         <ToastContainer />
