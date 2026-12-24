@@ -1,938 +1,766 @@
-import {
-  CheckCircle2,
-  Download,
-  Plus,
-  Trash2,
-  Upload,
-  AlertCircle,
-} from 'lucide-react';
+import { CheckCircle2, Plus, Shield, Trash2, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AppLayout } from '../components/layout/AppLayout';
+import { DEGREE_TYPES } from '../data/catalogueSeed';
 import { useApp } from '../hooks/useApp';
 
 const TABS = [
-  { id: 'courses', label: 'Categories & Courses' },
-  { id: 'branches', label: 'Branches' },
-  { id: 'universities', label: 'Universities & Schemes' },
+  { id: 'categories', label: 'Categories' },
+  { id: 'courses', label: 'Courses' },
+  { id: 'specialisations', label: 'Branches' },
+  { id: 'universities', label: 'Universities' },
+  { id: 'schemes', label: 'Schemes & Semesters' },
   { id: 'subjects', label: 'Subjects' },
-  { id: 'resources', label: 'Resource Verification' },
-  { id: 'import', label: 'Import / Export' },
+  { id: 'verification', label: 'Resource Verification' },
+  { id: 'import', label: 'CSV / JSON Import' },
 ];
 
 export function AdminCataloguePage() {
   const {
+    isAdmin,
     catalogue,
     resources,
     upsertCatalogueItem,
-    toggleCatalogueItem,
     deleteCatalogueItem,
-    verifyResource,
+    toggleCatalogueActive,
     importCatalogueData,
+    updateResource,
     addToast,
   } = useApp();
 
-  const [activeTab, setActiveTab] = useState('courses');
-  const [errorMsg, setErrorMsg] = useState('');
+  const [tab, setTab] = useState('categories');
 
-  // Category form
-  const [catName, setCatName] = useState('');
+  // Category Form
   const [catCode, setCatCode] = useState('');
+  const [catName, setCatName] = useState('');
   const [catDesc, setCatDesc] = useState('');
 
-  // Course form
+  // Course Form
   const [crsAbbr, setCrsAbbr] = useState('');
   const [crsFull, setCrsFull] = useState('');
-  const [crsType, setCrsType] = useState('Undergraduate');
-  const [crsCatId, setCrsCatId] = useState(
-    catalogue.categories?.[0]?.id || 'cat-eng-tech'
-  );
+  const [crsDegree, setCrsDegree] = useState(DEGREE_TYPES[0]);
+  const [crsCatId, setCrsCatId] = useState('cat-eng');
 
-  // Branch form
-  const [branchName, setBranchName] = useState('');
-  const [branchCourseId, setBranchCourseId] = useState(
-    catalogue.courses?.[0]?.id || 'crs-btech'
-  );
+  // Specialisation Form
+  const [specName, setSpecName] = useState('');
+  const [specCourseId, setSpecCourseId] = useState('crs-btech');
 
-  // University form
-  const [uniAbbr, setUniAbbr] = useState('');
-  const [uniName, setUniName] = useState('');
-  const [uniLocation, setUniLocation] = useState('');
+  // University Form
+  const [uniShort, setUniShort] = useState('');
+  const [uniFull, setUniFull] = useState('');
+  const [uniLoc, setUniLoc] = useState('');
 
-  // Scheme form
-  const [schName, setSchName] = useState('');
-  const [schSession, setSchSession] = useState('');
-  const [schUniId, setSchUniId] = useState(
-    catalogue.universities?.[0]?.id || 'uni-rgpv'
-  );
-  const [schCourseId, setSchCourseId] = useState(
-    catalogue.courses?.[0]?.id || 'crs-btech'
-  );
+  // Scheme & Semester Forms
+  const [schemeName, setSchemeName] = useState('');
+  const [schemeCourseId, setSchemeCourseId] = useState('crs-btech');
+  const [schemeUniId, setSchemeUniId] = useState('uni-rgpv');
+  const [schemeSession, setSchemeSession] = useState('2025-26');
+  const [semName, setSemName] = useState('');
+  const [semOrder, setSemOrder] = useState('1');
 
-  // Subject form
+  // Subject Form
   const [subName, setSubName] = useState('');
   const [subCode, setSubCode] = useState('');
-  const [subCourseId, setSubCourseId] = useState(
-    catalogue.courses?.[0]?.id || 'crs-btech'
-  );
-  const [subUniId, setSubUniId] = useState(
-    catalogue.universities?.[0]?.id || 'uni-rgpv'
-  );
+  const [subCourseId, setSubCourseId] = useState('crs-btech');
+  const [subUniId, setSubUniId] = useState('uni-rgpv');
   const [subSyllabus, setSubSyllabus] = useState('');
-  const [subUnits, setSubUnits] = useState('');
 
-  // Import state
-  const [importFormat, setImportFormat] = useState('json');
+  // Import Form
+  const [importTarget, setImportTarget] = useState('courses');
   const [importText, setImportText] = useState('');
+
+  if (!isAdmin) {
+    return (
+      <AppLayout>
+        <div className="mx-auto max-w-2xl border border-[#D9D9D9] bg-[#FFFFFF] p-10 text-center dark:border-[#2E2E2E] dark:bg-[#181818]">
+          <Shield className="mx-auto h-9 w-9 text-[#2563EB]" />
+          <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.12em] text-[#2563EB]">
+            Restricted Access
+          </p>
+          <h1 className="mt-2 text-2xl font-extrabold text-[#111111] dark:text-white">
+            Administrator Access Required
+          </h1>
+          <p className="mt-2 text-sm text-[#777777]">
+            Only administrators can manage categories, courses, universities, schemes, subjects, and resource verification.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              to="/catalogue"
+              className="bg-[#2563EB] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8]"
+            >
+              Browse Catalogue
+            </Link>
+            <Link
+              to="/login"
+              className="border border-[#111111] bg-[#FFFFFF] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#111111] dark:border-[#333333] dark:bg-[#111111] dark:text-white"
+            >
+              Sign In as Admin
+            </Link>
+          </div>
+        </div>
+      </AppLayout>
+    );
+  }
 
   const inputClass =
     'w-full border border-[#D9D9D9] bg-[#FFFFFF] px-3 py-2 text-sm text-[#111111] focus:border-[#2563EB] focus:outline-none dark:border-[#333333] dark:bg-[#111111] dark:text-white';
-  const labelClass =
-    'block text-[10px] font-bold uppercase tracking-[0.08em] text-[#777777] mb-1.5';
+  const btnPrimary =
+    'inline-flex items-center gap-1.5 bg-[#2563EB] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8] cursor-pointer';
 
-  const runSafe = (fn) => {
-    setErrorMsg('');
+  const handleImportSubmit = (e) => {
+    e.preventDefault();
+    const raw = importText.trim();
+    if (!raw) return;
+
     try {
-      fn();
-    } catch (err) {
-      setErrorMsg(err.message || 'Operation failed.');
-    }
-  };
-
-  const handleAddCategory = (e) => {
-    e.preventDefault();
-    if (!catName.trim()) return setErrorMsg('Category name is required.');
-    runSafe(() => {
-      upsertCatalogueItem(
-        'categories',
-        {
-          name: catName.trim(),
-          code: (catCode.trim() || catName.slice(0, 3)).toUpperCase(),
-          description: catDesc.trim(),
-        },
-        ['name']
-      );
-      setCatName('');
-      setCatCode('');
-      setCatDesc('');
-    });
-  };
-
-  const handleAddCourse = (e) => {
-    e.preventDefault();
-    if (!crsAbbr.trim() || !crsFull.trim()) {
-      return setErrorMsg('Course abbreviation and full name are required.');
-    }
-    runSafe(() => {
-      upsertCatalogueItem(
-        'courses',
-        {
-          abbreviation: crsAbbr.trim(),
-          fullName: crsFull.trim(),
-          degreeType: crsType,
-          categoryIds: [crsCatId],
-        },
-        ['abbreviation']
-      );
-      setCrsAbbr('');
-      setCrsFull('');
-    });
-  };
-
-  const handleAddBranch = (e) => {
-    e.preventDefault();
-    if (!branchName.trim()) return setErrorMsg('Branch name is required.');
-    runSafe(() => {
-      upsertCatalogueItem(
-        'specialisations',
-        {
-          name: branchName.trim(),
-          courseIds: [branchCourseId],
-        },
-        ['name']
-      );
-      setBranchName('');
-    });
-  };
-
-  const handleAddUniversity = (e) => {
-    e.preventDefault();
-    if (!uniAbbr.trim() || !uniName.trim()) {
-      return setErrorMsg('University abbreviation and name are required.');
-    }
-    runSafe(() => {
-      upsertCatalogueItem(
-        'universities',
-        {
-          abbreviation: uniAbbr.trim(),
-          name: uniName.trim(),
-          location: uniLocation.trim() || 'India',
-        },
-        ['name']
-      );
-      setUniAbbr('');
-      setUniName('');
-      setUniLocation('');
-    });
-  };
-
-  const handleAddScheme = (e) => {
-    e.preventDefault();
-    if (!schName.trim()) return setErrorMsg('Scheme name is required.');
-    runSafe(() => {
-      upsertCatalogueItem(
-        'schemes',
-        {
-          name: schName.trim(),
-          session: schSession.trim(),
-          universityId: schUniId,
-          courseId: schCourseId,
-        },
-        ['name', 'universityId', 'courseId']
-      );
-      setSchName('');
-      setSchSession('');
-    });
-  };
-
-  const handleAddSubject = (e) => {
-    e.preventDefault();
-    if (!subName.trim()) return setErrorMsg('Subject name is required.');
-    runSafe(() => {
-      const unitsArray = subUnits
-        .split(/\r?\n/)
-        .map((u) => u.trim())
-        .filter(Boolean);
-      upsertCatalogueItem(
-        'subjects',
-        {
-          name: subName.trim(),
-          code: subCode.trim().toUpperCase(),
-          courseId: subCourseId,
-          universityId: subUniId,
-          syllabus: subSyllabus.trim(),
-          units: unitsArray,
-        },
-        ['name', 'code', 'universityId']
-      );
-      setSubName('');
-      setSubCode('');
-      setSubSyllabus('');
-      setSubUnits('');
-    });
-  };
-
-  const handleImport = (e) => {
-    e.preventDefault();
-    if (!importText.trim()) return setErrorMsg('Paste CSV or JSON data to import.');
-    runSafe(() => {
-      importCatalogueData(importText, importFormat);
+      let items = [];
+      if (raw.startsWith('[') || raw.startsWith('{')) {
+        const parsed = JSON.parse(raw);
+        items = Array.isArray(parsed) ? parsed : [parsed];
+      } else {
+        // Simple CSV parser: first row headers
+        const lines = raw.split(/\r?\n/).filter((l) => l.trim());
+        if (lines.length < 2) {
+          throw new Error('CSV requires a header row and at least one data row.');
+        }
+        const headers = lines[0].split(',').map((h) => h.trim());
+        items = lines.slice(1).map((line) => {
+          const cols = line.split(',').map((c) => c.trim());
+          const obj = {};
+          headers.forEach((h, i) => {
+            obj[h] = cols[i] || '';
+          });
+          return obj;
+        });
+      }
+      importCatalogueData({ collectionKey: importTarget, items });
       setImportText('');
-    });
-  };
-
-  const handleExportJson = () => {
-    const blob = new Blob([JSON.stringify(catalogue, null, 2)], {
-      type: 'application/json',
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'aspirantscafe-catalogue.json';
-    a.click();
-    URL.revokeObjectURL(url);
-    addToast({
-      type: 'success',
-      title: 'Exported JSON',
-      message: 'Catalogue snapshot downloaded.',
-    });
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Import failed',
+        message: err.message || 'Invalid JSON or CSV format.',
+      });
+    }
   };
 
   return (
     <AppLayout>
       <div className="space-y-8">
-        <div className="border-b border-[#D9D9D9] pb-6 dark:border-[#2E2E2E] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#2563EB]">
-              Administration
-            </p>
-            <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111111] dark:text-white">
-              Catalogue Management
-            </h1>
-            <p className="mt-2 text-xs uppercase tracking-wider text-[#777777]">
-              Manage categories, canonical courses, branches, universities, schemes, subjects, and resource verification.
-            </p>
-          </div>
-          <Link
-            to="/catalogue"
-            className="border border-[#111111] bg-[#FFFFFF] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#111111] hover:border-[#2563EB] hover:text-[#2563EB] dark:border-[#333333] dark:bg-[#181818] dark:text-white self-start sm:self-auto"
-          >
-            View Public Catalogue
-          </Link>
+        <div className="border-b border-[#D9D9D9] pb-6 dark:border-[#2E2E2E]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#2563EB]">
+            Administration
+          </p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#111111] dark:text-white">
+            Catalogue &amp; Resource Management
+          </h1>
+          <p className="mt-1 text-sm text-[#777777]">
+            Manage categories, canonical courses, branches, universities, schemes, subjects, and resource verification.
+          </p>
         </div>
 
         {/* Tabs */}
         <div className="flex flex-wrap gap-2 border-b border-[#D9D9D9] pb-4 dark:border-[#2E2E2E]">
-          {TABS.map((tab) => (
+          {TABS.map((t) => (
             <button
-              key={tab.id}
+              key={t.id}
               type="button"
-              onClick={() => {
-                setActiveTab(tab.id);
-                setErrorMsg('');
-              }}
-              className={`border px-3.5 py-2 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
-                activeTab === tab.id
+              onClick={() => setTab(t.id)}
+              className={`border px-3.5 py-2 text-xs font-bold uppercase tracking-wider cursor-pointer ${
+                tab === t.id
                   ? 'border-[#2563EB] bg-[#2563EB] text-white'
                   : 'border-[#D9D9D9] bg-[#FFFFFF] text-[#111111] hover:border-[#2563EB] dark:border-[#333333] dark:bg-[#181818] dark:text-white'
               }`}
             >
-              {tab.label}
+              {t.label}
             </button>
           ))}
         </div>
 
-        {errorMsg && (
-          <div className="flex items-center gap-2 border-l-2 border-[#111111] bg-[#FFFFFF] p-4 text-xs font-semibold text-[#111111] dark:border-white dark:bg-[#181818] dark:text-white">
-            <AlertCircle className="h-4 w-4 text-[#2563EB] shrink-0" />
-            {errorMsg}
-          </div>
-        )}
-
-        {/* TAB 1: Categories & Courses */}
-        {activeTab === 'courses' && (
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-5 space-y-6">
-              <form
-                onSubmit={handleAddCategory}
-                className="border border-[#D9D9D9] bg-[#FFFFFF] p-6 space-y-4 dark:border-[#2E2E2E] dark:bg-[#181818]"
-              >
-                <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-[#2563EB]">
-                  Add Category
-                </h2>
-                <div>
-                  <label className={labelClass}>Category Name *</label>
-                  <input
-                    type="text"
-                    value={catName}
-                    onChange={(e) => setCatName(e.target.value)}
-                    placeholder="e.g., Architecture & Urban Planning"
-                    className={inputClass}
-                  />
-                </div>
-                <div>
-                  <label className={labelClass}>Code</label>
-                  <input
-                    type="text"
-                    value={catCode}
-                    onChange={(e) => setCatCode(e.target.value)}
-                    placeholder="e.g., ARC"
-                    className={inputClass}
-                  />
-                </div>
-                <div>
-                  <label className={labelClass}>Description</label>
-                  <input
-                    type="text"
-                    value={catDesc}
-                    onChange={(e) => setCatDesc(e.target.value)}
-                    placeholder="Short category summary"
-                    className={inputClass}
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1.5 bg-[#2563EB] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8] cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  Add Category
-                </button>
-              </form>
-
-              <form
-                onSubmit={handleAddCourse}
-                className="border border-[#D9D9D9] bg-[#FFFFFF] p-6 space-y-4 dark:border-[#2E2E2E] dark:bg-[#181818]"
-              >
-                <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-[#2563EB]">
-                  Add Canonical Course
-                </h2>
-                <div>
-                  <label className={labelClass}>Abbreviation *</label>
-                  <input
-                    type="text"
-                    value={crsAbbr}
-                    onChange={(e) => setCrsAbbr(e.target.value)}
-                    placeholder="e.g., B.Tech"
-                    className={inputClass}
-                  />
-                </div>
-                <div>
-                  <label className={labelClass}>Full Name *</label>
-                  <input
-                    type="text"
-                    value={crsFull}
-                    onChange={(e) => setCrsFull(e.target.value)}
-                    placeholder="e.g., Bachelor of Technology"
-                    className={inputClass}
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className={labelClass}>Programme Type</label>
-                    <select
-                      value={crsType}
-                      onChange={(e) => setCrsType(e.target.value)}
-                      className={inputClass}
-                    >
-                      <option value="Undergraduate">Undergraduate</option>
-                      <option value="Integrated">Integrated</option>
-                      <option value="Diploma">Diploma</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className={labelClass}>Primary Category</label>
-                    <select
-                      value={crsCatId}
-                      onChange={(e) => setCrsCatId(e.target.value)}
-                      className={inputClass}
-                    >
-                      {(catalogue.categories || []).map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1.5 bg-[#2563EB] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8] cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  Add Course
-                </button>
-              </form>
-            </div>
-
-            <div className="lg:col-span-7 border border-[#D9D9D9] bg-[#FFFFFF] p-6 dark:border-[#2E2E2E] dark:bg-[#181818] h-fit">
-              <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-[#2563EB] pb-4 border-b border-[#D9D9D9] dark:border-[#2E2E2E]">
-                Courses ({(catalogue.courses || []).length})
-              </h2>
-              <div className="max-h-[560px] overflow-y-auto divide-y divide-[#D9D9D9] dark:divide-[#2E2E2E]">
-                {(catalogue.courses || []).map((c) => (
-                  <div
-                    key={c.id}
-                    className="flex items-center justify-between gap-4 py-3 text-xs"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-bold text-[#111111] dark:text-white truncate">
-                        {c.abbreviation} &mdash; {c.fullName}
-                      </p>
-                      <p className="text-[11px] uppercase tracking-wider text-[#777777]">
-                        {c.degreeType} &bull; {c.active !== false ? 'Active' : 'Inactive'}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => toggleCatalogueItem('courses', c.id)}
-                        className="border border-[#D9D9D9] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#111111] hover:border-[#2563EB] dark:border-[#333333] dark:text-white cursor-pointer"
-                      >
-                        {c.active !== false ? 'Deactivate' : 'Activate'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => deleteCatalogueItem('courses', c.id)}
-                        className="p-1 text-[#777777] hover:text-[#111111] dark:hover:text-white cursor-pointer"
-                        aria-label="Delete course"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 2: Branches */}
-        {activeTab === 'branches' && (
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        {/* Categories */}
+        {tab === 'categories' && (
+          <div className="space-y-6">
             <form
-              onSubmit={handleAddBranch}
-              className="lg:col-span-4 border border-[#D9D9D9] bg-[#FFFFFF] p-6 space-y-4 dark:border-[#2E2E2E] dark:bg-[#181818] h-fit"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!catName.trim()) return;
+                upsertCatalogueItem('categories', {
+                  id: `cat-${Date.now()}`,
+                  code: catCode.trim() || 'N',
+                  name: catName.trim(),
+                  description: catDesc.trim(),
+                  active: true,
+                });
+                setCatCode('');
+                setCatName('');
+                setCatDesc('');
+              }}
+              className="border border-[#D9D9D9] bg-[#FFFFFF] p-5 grid grid-cols-1 gap-3 sm:grid-cols-4 dark:border-[#2E2E2E] dark:bg-[#181818]"
             >
-              <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-[#2563EB]">
-                Add Branch / Specialisation
-              </h2>
-              <div>
-                <label className={labelClass}>Branch Name *</label>
-                <input
-                  type="text"
-                  value={branchName}
-                  onChange={(e) => setBranchName(e.target.value)}
-                  placeholder="e.g., VLSI Design"
-                  className={inputClass}
-                />
-              </div>
-              <div>
-                <label className={labelClass}>Linked Course</label>
-                <select
-                  value={branchCourseId}
-                  onChange={(e) => setBranchCourseId(e.target.value)}
-                  className={inputClass}
-                >
-                  {(catalogue.courses || []).map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.abbreviation} — {c.fullName}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1.5 bg-[#2563EB] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8] cursor-pointer"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Add Branch
+              <input
+                type="text"
+                value={catCode}
+                onChange={(e) => setCatCode(e.target.value)}
+                placeholder="Code (e.g. N)"
+                className={inputClass}
+              />
+              <input
+                type="text"
+                value={catName}
+                onChange={(e) => setCatName(e.target.value)}
+                placeholder="Category Name *"
+                className={inputClass}
+              />
+              <input
+                type="text"
+                value={catDesc}
+                onChange={(e) => setCatDesc(e.target.value)}
+                placeholder="Short description"
+                className={inputClass}
+              />
+              <button type="submit" className={btnPrimary}>
+                <Plus className="h-3.5 w-3.5" /> Add Category
               </button>
             </form>
 
-            <div className="lg:col-span-8 border border-[#D9D9D9] bg-[#FFFFFF] p-6 dark:border-[#2E2E2E] dark:bg-[#181818]">
-              <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-[#2563EB] pb-4 border-b border-[#D9D9D9] dark:border-[#2E2E2E]">
-                Branches &amp; Specialisations ({(catalogue.specialisations || []).length})
-              </h2>
-              <div className="max-h-[520px] overflow-y-auto divide-y divide-[#D9D9D9] dark:divide-[#2E2E2E]">
-                {(catalogue.specialisations || []).map((s) => (
-                  <div
-                    key={s.id}
-                    className="flex items-center justify-between gap-4 py-3 text-xs"
-                  >
-                    <div>
-                      <p className="font-bold text-[#111111] dark:text-white">
-                        {s.name}
-                      </p>
-                      <p className="text-[11px] uppercase tracking-wider text-[#777777]">
-                        {s.active !== false ? 'Active' : 'Inactive'}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => toggleCatalogueItem('specialisations', s.id)}
-                        className="border border-[#D9D9D9] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider dark:border-[#333333] cursor-pointer"
-                      >
-                        {s.active !== false ? 'Deactivate' : 'Activate'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => deleteCatalogueItem('specialisations', s.id)}
-                        className="p-1 text-[#777777] hover:text-[#111111] cursor-pointer"
-                        aria-label="Delete branch"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
+            <div className="border border-[#D9D9D9] bg-[#FFFFFF] divide-y divide-[#D9D9D9] dark:border-[#2E2E2E] dark:bg-[#181818] dark:divide-[#2E2E2E]">
+              {catalogue.categories.map((c) => (
+                <div key={c.id} className="flex items-center justify-between gap-4 p-4">
+                  <div>
+                    <p className="text-sm font-bold text-[#111111] dark:text-white">
+                      {c.code}. {c.name}
+                    </p>
+                    <p className="text-xs text-[#777777]">{c.description}</p>
                   </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: Universities & Schemes */}
-        {activeTab === 'universities' && (
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-5 space-y-6">
-              <form
-                onSubmit={handleAddUniversity}
-                className="border border-[#D9D9D9] bg-[#FFFFFF] p-6 space-y-4 dark:border-[#2E2E2E] dark:bg-[#181818]"
-              >
-                <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-[#2563EB]">
-                  Add University
-                </h2>
-                <div>
-                  <label className={labelClass}>Abbreviation *</label>
-                  <input
-                    type="text"
-                    value={uniAbbr}
-                    onChange={(e) => setUniAbbr(e.target.value)}
-                    placeholder="e.g., RGPV"
-                    className={inputClass}
-                  />
-                </div>
-                <div>
-                  <label className={labelClass}>University Full Name *</label>
-                  <input
-                    type="text"
-                    value={uniName}
-                    onChange={(e) => setUniName(e.target.value)}
-                    placeholder="Full official name"
-                    className={inputClass}
-                  />
-                </div>
-                <div>
-                  <label className={labelClass}>Location</label>
-                  <input
-                    type="text"
-                    value={uniLocation}
-                    onChange={(e) => setUniLocation(e.target.value)}
-                    placeholder="City, State"
-                    className={inputClass}
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1.5 bg-[#2563EB] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8] cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  Add University
-                </button>
-              </form>
-
-              <form
-                onSubmit={handleAddScheme}
-                className="border border-[#D9D9D9] bg-[#FFFFFF] p-6 space-y-4 dark:border-[#2E2E2E] dark:bg-[#181818]"
-              >
-                <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-[#2563EB]">
-                  Create Academic Scheme
-                </h2>
-                <div>
-                  <label className={labelClass}>University</label>
-                  <select
-                    value={schUniId}
-                    onChange={(e) => setSchUniId(e.target.value)}
-                    className={inputClass}
-                  >
-                    {(catalogue.universities || []).map((u) => (
-                      <option key={u.id} value={u.id}>
-                        {u.abbreviation} — {u.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className={labelClass}>Course</label>
-                  <select
-                    value={schCourseId}
-                    onChange={(e) => setSchCourseId(e.target.value)}
-                    className={inputClass}
-                  >
-                    {(catalogue.courses || []).map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.abbreviation} — {c.fullName}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className={labelClass}>Scheme Name *</label>
-                  <input
-                    type="text"
-                    value={schName}
-                    onChange={(e) => setSchName(e.target.value)}
-                    placeholder="e.g., CBCS Grading Scheme"
-                    className={inputClass}
-                  />
-                </div>
-                <div>
-                  <label className={labelClass}>Academic Session</label>
-                  <input
-                    type="text"
-                    value={schSession}
-                    onChange={(e) => setSchSession(e.target.value)}
-                    placeholder="e.g., 2024–2028"
-                    className={inputClass}
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1.5 bg-[#2563EB] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8] cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  Save Scheme
-                </button>
-              </form>
-            </div>
-
-            <div className="lg:col-span-7 border border-[#D9D9D9] bg-[#FFFFFF] p-6 dark:border-[#2E2E2E] dark:bg-[#181818] h-fit">
-              <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-[#2563EB] pb-4 border-b border-[#D9D9D9] dark:border-[#2E2E2E]">
-                Universities ({(catalogue.universities || []).length})
-              </h2>
-              <div className="divide-y divide-[#D9D9D9] dark:divide-[#2E2E2E]">
-                {(catalogue.universities || []).map((u) => (
-                  <div
-                    key={u.id}
-                    className="flex items-center justify-between gap-4 py-3 text-xs"
-                  >
-                    <div>
-                      <p className="font-bold text-[#111111] dark:text-white">
-                        {u.abbreviation} &mdash; {u.name}
-                      </p>
-                      <p className="text-[11px] uppercase tracking-wider text-[#777777]">
-                        {u.location}
-                      </p>
-                    </div>
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
-                      onClick={() => toggleCatalogueItem('universities', u.id)}
-                      className="border border-[#D9D9D9] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider dark:border-[#333333] cursor-pointer"
+                      onClick={() => toggleCatalogueActive('categories', c.id)}
+                      className="border border-[#D9D9D9] px-3 py-1 text-[11px] font-bold uppercase tracking-wider dark:border-[#333333] cursor-pointer"
                     >
-                      {u.active !== false ? 'Active' : 'Inactive'}
+                      {c.active === false ? 'Activate' : 'Deactivate'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteCatalogueItem('categories', c.id)}
+                      className="border border-[#D9D9D9] p-1.5 text-[#777777] hover:text-[#111111] dark:border-[#333333] cursor-pointer"
+                      aria-label="Delete category"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
 
-        {/* TAB 4: Subjects */}
-        {activeTab === 'subjects' && (
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        {/* Courses */}
+        {tab === 'courses' && (
+          <div className="space-y-6">
             <form
-              onSubmit={handleAddSubject}
-              className="lg:col-span-5 border border-[#D9D9D9] bg-[#FFFFFF] p-6 space-y-4 dark:border-[#2E2E2E] dark:bg-[#181818] h-fit"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!crsAbbr.trim() || !crsFull.trim()) return;
+                upsertCatalogueItem('courses', {
+                  id: `crs-${Date.now()}`,
+                  abbreviation: crsAbbr.trim(),
+                  fullName: crsFull.trim(),
+                  degreeType: crsDegree,
+                  categoryIds: [crsCatId],
+                  active: true,
+                  verified: true,
+                });
+                setCrsAbbr('');
+                setCrsFull('');
+              }}
+              className="border border-[#D9D9D9] bg-[#FFFFFF] p-5 grid grid-cols-1 gap-3 sm:grid-cols-5 dark:border-[#2E2E2E] dark:bg-[#181818]"
             >
-              <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-[#2563EB]">
-                Add Official Subject
-              </h2>
-              <div>
-                <label className={labelClass}>Subject Name *</label>
+              <input
+                type="text"
+                value={crsAbbr}
+                onChange={(e) => setCrsAbbr(e.target.value)}
+                placeholder="Abbreviation (B.Tech)"
+                className={inputClass}
+              />
+              <input
+                type="text"
+                value={crsFull}
+                onChange={(e) => setCrsFull(e.target.value)}
+                placeholder="Full Name *"
+                className={inputClass}
+              />
+              <select
+                value={crsDegree}
+                onChange={(e) => setCrsDegree(e.target.value)}
+                className={inputClass}
+              >
+                {DEGREE_TYPES.map((dt) => (
+                  <option key={dt} value={dt}>
+                    {dt}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={crsCatId}
+                onChange={(e) => setCrsCatId(e.target.value)}
+                className={inputClass}
+              >
+                {catalogue.categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.code}. {cat.name}
+                  </option>
+                ))}
+              </select>
+              <button type="submit" className={btnPrimary}>
+                <Plus className="h-3.5 w-3.5" /> Add Course
+              </button>
+            </form>
+
+            <div className="border border-[#D9D9D9] bg-[#FFFFFF] divide-y divide-[#D9D9D9] dark:border-[#2E2E2E] dark:bg-[#181818] dark:divide-[#2E2E2E]">
+              {catalogue.courses.slice(0, 40).map((c) => (
+                <div key={c.id} className="flex items-center justify-between gap-4 p-4">
+                  <div>
+                    <p className="text-sm font-bold text-[#111111] dark:text-white">
+                      {c.abbreviation} — {c.fullName}
+                    </p>
+                    <p className="text-[11px] uppercase tracking-wider text-[#2563EB]">
+                      {c.degreeType} {c.active === false ? '• Inactive' : ''}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => toggleCatalogueActive('courses', c.id)}
+                      className="border border-[#D9D9D9] px-3 py-1 text-[11px] font-bold uppercase tracking-wider dark:border-[#333333] cursor-pointer"
+                    >
+                      {c.active === false ? 'Activate' : 'Deactivate'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteCatalogueItem('courses', c.id)}
+                      className="border border-[#D9D9D9] p-1.5 text-[#777777] hover:text-[#111111] dark:border-[#333333] cursor-pointer"
+                      aria-label="Delete course"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Branches / Specialisations */}
+        {tab === 'specialisations' && (
+          <div className="space-y-6">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!specName.trim()) return;
+                upsertCatalogueItem('specialisations', {
+                  id: `spec-${Date.now()}`,
+                  name: specName.trim(),
+                  courseIds: [specCourseId],
+                  active: true,
+                });
+                setSpecName('');
+              }}
+              className="border border-[#D9D9D9] bg-[#FFFFFF] p-5 grid grid-cols-1 gap-3 sm:grid-cols-3 dark:border-[#2E2E2E] dark:bg-[#181818]"
+            >
+              <input
+                type="text"
+                value={specName}
+                onChange={(e) => setSpecName(e.target.value)}
+                placeholder="Branch / Specialisation Name *"
+                className={inputClass}
+              />
+              <select
+                value={specCourseId}
+                onChange={(e) => setSpecCourseId(e.target.value)}
+                className={inputClass}
+              >
+                {catalogue.courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.abbreviation}
+                  </option>
+                ))}
+              </select>
+              <button type="submit" className={btnPrimary}>
+                <Plus className="h-3.5 w-3.5" /> Add Branch
+              </button>
+            </form>
+
+            <div className="border border-[#D9D9D9] bg-[#FFFFFF] divide-y divide-[#D9D9D9] dark:border-[#2E2E2E] dark:bg-[#181818] dark:divide-[#2E2E2E]">
+              {catalogue.specialisations.map((sp) => (
+                <div key={sp.id} className="flex items-center justify-between gap-4 p-4">
+                  <p className="text-sm font-bold text-[#111111] dark:text-white">
+                    {sp.name}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => deleteCatalogueItem('specialisations', sp.id)}
+                    className="border border-[#D9D9D9] p-1.5 text-[#777777] hover:text-[#111111] dark:border-[#333333] cursor-pointer"
+                    aria-label="Delete branch"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Universities */}
+        {tab === 'universities' && (
+          <div className="space-y-6">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!uniShort.trim() || !uniFull.trim()) return;
+                upsertCatalogueItem('universities', {
+                  id: `uni-${Date.now()}`,
+                  shortName: uniShort.trim(),
+                  fullName: uniFull.trim(),
+                  location: uniLoc.trim(),
+                  active: true,
+                });
+                setUniShort('');
+                setUniFull('');
+                setUniLoc('');
+              }}
+              className="border border-[#D9D9D9] bg-[#FFFFFF] p-5 grid grid-cols-1 gap-3 sm:grid-cols-4 dark:border-[#2E2E2E] dark:bg-[#181818]"
+            >
+              <input
+                type="text"
+                value={uniShort}
+                onChange={(e) => setUniShort(e.target.value)}
+                placeholder="Short Name (RGPV) *"
+                className={inputClass}
+              />
+              <input
+                type="text"
+                value={uniFull}
+                onChange={(e) => setUniFull(e.target.value)}
+                placeholder="Full University Name *"
+                className={inputClass}
+              />
+              <input
+                type="text"
+                value={uniLoc}
+                onChange={(e) => setUniLoc(e.target.value)}
+                placeholder="City / State"
+                className={inputClass}
+              />
+              <button type="submit" className={btnPrimary}>
+                <Plus className="h-3.5 w-3.5" /> Add University
+              </button>
+            </form>
+
+            <div className="border border-[#D9D9D9] bg-[#FFFFFF] divide-y divide-[#D9D9D9] dark:border-[#2E2E2E] dark:bg-[#181818] dark:divide-[#2E2E2E]">
+              {catalogue.universities.map((u) => (
+                <div key={u.id} className="flex items-center justify-between gap-4 p-4">
+                  <div>
+                    <p className="text-sm font-bold text-[#111111] dark:text-white">
+                      {u.shortName} — {u.fullName}
+                    </p>
+                    <p className="text-xs text-[#777777]">{u.location}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => deleteCatalogueItem('universities', u.id)}
+                    className="border border-[#D9D9D9] p-1.5 text-[#777777] hover:text-[#111111] dark:border-[#333333] cursor-pointer"
+                    aria-label="Delete university"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Schemes & Semesters */}
+        {tab === 'schemes' && (
+          <div className="space-y-6">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!schemeName.trim()) return;
+                upsertCatalogueItem('schemes', {
+                  id: `sch-${Date.now()}`,
+                  name: schemeName.trim(),
+                  courseId: schemeCourseId,
+                  universityId: schemeUniId,
+                  academicSession: schemeSession.trim(),
+                  active: true,
+                });
+                setSchemeName('');
+              }}
+              className="border border-[#D9D9D9] bg-[#FFFFFF] p-5 grid grid-cols-1 gap-3 sm:grid-cols-5 dark:border-[#2E2E2E] dark:bg-[#181818]"
+            >
+              <input
+                type="text"
+                value={schemeName}
+                onChange={(e) => setSchemeName(e.target.value)}
+                placeholder="Scheme Name (CBCS / NEP) *"
+                className={inputClass}
+              />
+              <select
+                value={schemeCourseId}
+                onChange={(e) => setSchemeCourseId(e.target.value)}
+                className={inputClass}
+              >
+                {catalogue.courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.abbreviation}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={schemeUniId}
+                onChange={(e) => setSchemeUniId(e.target.value)}
+                className={inputClass}
+              >
+                {catalogue.universities.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.shortName}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="text"
+                value={schemeSession}
+                onChange={(e) => setSchemeSession(e.target.value)}
+                placeholder="Session (2025-26)"
+                className={inputClass}
+              />
+              <button type="submit" className={btnPrimary}>
+                <Plus className="h-3.5 w-3.5" /> Add Scheme
+              </button>
+            </form>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!semName.trim()) return;
+                upsertCatalogueItem('semesters', {
+                  id: `sem-${Date.now()}`,
+                  name: semName.trim(),
+                  courseId: schemeCourseId,
+                  universityId: schemeUniId,
+                  order: Number(semOrder) || 1,
+                });
+                setSemName('');
+              }}
+              className="border border-[#D9D9D9] bg-[#FFFFFF] p-5 grid grid-cols-1 gap-3 sm:grid-cols-4 dark:border-[#2E2E2E] dark:bg-[#181818]"
+            >
+              <input
+                type="text"
+                value={semName}
+                onChange={(e) => setSemName(e.target.value)}
+                placeholder="Semester / Year (e.g. Semester 3) *"
+                className={inputClass}
+              />
+              <input
+                type="number"
+                value={semOrder}
+                onChange={(e) => setSemOrder(e.target.value)}
+                placeholder="Order"
+                className={inputClass}
+              />
+              <select
+                value={schemeCourseId}
+                onChange={(e) => setSchemeCourseId(e.target.value)}
+                className={inputClass}
+              >
+                {catalogue.courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.abbreviation}
+                  </option>
+                ))}
+              </select>
+              <button type="submit" className={btnPrimary}>
+                <Plus className="h-3.5 w-3.5" /> Add Semester
+              </button>
+            </form>
+          </div>
+        )}
+
+        {/* Subjects */}
+        {tab === 'subjects' && (
+          <div className="space-y-6">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!subName.trim()) return;
+                upsertCatalogueItem('subjects', {
+                  id: `sub-${Date.now()}`,
+                  name: subName.trim(),
+                  code: subCode.trim(),
+                  courseId: subCourseId,
+                  universityId: subUniId,
+                  syllabus: subSyllabus.trim(),
+                  units: [],
+                });
+                setSubName('');
+                setSubCode('');
+                setSubSyllabus('');
+              }}
+              className="border border-[#D9D9D9] bg-[#FFFFFF] p-5 space-y-3 dark:border-[#2E2E2E] dark:bg-[#181818]"
+            >
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
                 <input
                   type="text"
                   value={subName}
                   onChange={(e) => setSubName(e.target.value)}
-                  placeholder="e.g., Operating Systems"
+                  placeholder="Subject Name *"
                   className={inputClass}
                 />
-              </div>
-              <div>
-                <label className={labelClass}>Subject Code</label>
                 <input
                   type="text"
                   value={subCode}
                   onChange={(e) => setSubCode(e.target.value)}
-                  placeholder="e.g., CS-502"
+                  placeholder="Official Subject Code"
                   className={inputClass}
                 />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className={labelClass}>Course</label>
-                  <select
-                    value={subCourseId}
-                    onChange={(e) => setSubCourseId(e.target.value)}
-                    className={inputClass}
-                  >
-                    {(catalogue.courses || []).map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.abbreviation}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className={labelClass}>University</label>
-                  <select
-                    value={subUniId}
-                    onChange={(e) => setSubUniId(e.target.value)}
-                    className={inputClass}
-                  >
-                    {(catalogue.universities || []).map((u) => (
-                      <option key={u.id} value={u.id}>
-                        {u.abbreviation}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label className={labelClass}>Syllabus Summary</label>
-                <textarea
-                  rows={2}
-                  value={subSyllabus}
-                  onChange={(e) => setSubSyllabus(e.target.value)}
-                  placeholder="Official syllabus overview..."
+                <select
+                  value={subCourseId}
+                  onChange={(e) => setSubCourseId(e.target.value)}
                   className={inputClass}
-                />
-              </div>
-              <div>
-                <label className={labelClass}>Units (one per line)</label>
-                <textarea
-                  rows={3}
-                  value={subUnits}
-                  onChange={(e) => setSubUnits(e.target.value)}
-                  placeholder="Process Management&#10;Memory Management&#10;File Systems"
+                >
+                  {catalogue.courses.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.abbreviation}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={subUniId}
+                  onChange={(e) => setSubUniId(e.target.value)}
                   className={inputClass}
-                />
+                >
+                  {catalogue.universities.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.shortName}
+                    </option>
+                  ))}
+                </select>
               </div>
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1.5 bg-[#2563EB] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8] cursor-pointer"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Save Subject
+              <textarea
+                rows={2}
+                value={subSyllabus}
+                onChange={(e) => setSubSyllabus(e.target.value)}
+                placeholder="Official syllabus summary (optional)"
+                className={inputClass}
+              />
+              <button type="submit" className={btnPrimary}>
+                <Plus className="h-3.5 w-3.5" /> Add Subject
               </button>
             </form>
 
-            <div className="lg:col-span-7 border border-[#D9D9D9] bg-[#FFFFFF] p-6 dark:border-[#2E2E2E] dark:bg-[#181818] h-fit">
-              <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-[#2563EB] pb-4 border-b border-[#D9D9D9] dark:border-[#2E2E2E]">
-                Configured Subjects ({(catalogue.subjects || []).length})
-              </h2>
-              {(catalogue.subjects || []).length > 0 ? (
-                <div className="divide-y divide-[#D9D9D9] dark:divide-[#2E2E2E]">
-                  {(catalogue.subjects || []).map((sub) => (
-                    <div
-                      key={sub.id}
-                      className="flex items-center justify-between gap-4 py-3 text-xs"
-                    >
-                      <div>
-                        <Link
-                          to={`/catalogue/subject/${sub.id}`}
-                          className="font-bold text-[#111111] hover:text-[#2563EB] dark:text-white"
-                        >
-                          {sub.code ? `${sub.code} — ` : ''}
-                          {sub.name}
-                        </Link>
-                        <p className="text-[11px] uppercase tracking-wider text-[#777777]">
-                          {sub.units?.length || 0} units
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => deleteCatalogueItem('subjects', sub.id)}
-                        className="p-1 text-[#777777] hover:text-[#111111] cursor-pointer"
-                        aria-label="Delete subject"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  ))}
+            <div className="border border-[#D9D9D9] bg-[#FFFFFF] divide-y divide-[#D9D9D9] dark:border-[#2E2E2E] dark:bg-[#181818] dark:divide-[#2E2E2E]">
+              {(catalogue.subjects || []).map((sub) => (
+                <div key={sub.id} className="flex items-center justify-between gap-4 p-4">
+                  <Link
+                    to={`/catalogue/subject/${sub.id}`}
+                    className="text-sm font-bold text-[#111111] hover:text-[#2563EB] dark:text-white"
+                  >
+                    {sub.code ? `${sub.code} — ` : ''}
+                    {sub.name}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => deleteCatalogueItem('subjects', sub.id)}
+                    className="border border-[#D9D9D9] p-1.5 text-[#777777] hover:text-[#111111] dark:border-[#333333] cursor-pointer"
+                    aria-label="Delete subject"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
                 </div>
-              ) : (
-                <p className="pt-4 text-xs text-[#777777]">
-                  No subjects added yet. Use the form to add official university subjects.
-                </p>
-              )}
+              ))}
             </div>
           </div>
         )}
 
-        {/* TAB 5: Resource Verification */}
-        {activeTab === 'resources' && (
-          <div className="border border-[#D9D9D9] bg-[#FFFFFF] p-6 dark:border-[#2E2E2E] dark:bg-[#181818]">
-            <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-[#2563EB] pb-4 border-b border-[#D9D9D9] dark:border-[#2E2E2E]">
-              Uploaded Resources ({resources.length})
-            </h2>
+        {/* Resource Verification */}
+        {tab === 'verification' && (
+          <div className="border border-[#D9D9D9] bg-[#FFFFFF] divide-y divide-[#D9D9D9] dark:border-[#2E2E2E] dark:bg-[#181818] dark:divide-[#2E2E2E]">
             {resources.length > 0 ? (
-              <div className="divide-y divide-[#D9D9D9] dark:divide-[#2E2E2E]">
-                {resources.map((res) => {
-                  const isVerified = res.verificationStatus === 'verified';
-                  return (
-                    <div
-                      key={res.id}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 text-xs"
+              resources.map((res) => (
+                <div key={res.id} className="flex flex-wrap items-center justify-between gap-4 p-4">
+                  <div className="min-w-0">
+                    <Link
+                      to={`/resources/${res.id}`}
+                      className="text-sm font-bold text-[#111111] hover:text-[#2563EB] dark:text-white"
                     >
-                      <div className="min-w-0">
-                        <Link
-                          to={`/resources/${res.id}`}
-                          className="font-bold text-sm text-[#111111] hover:text-[#2563EB] dark:text-white"
-                        >
-                          {res.title}
-                        </Link>
-                        <p className="text-[11px] uppercase tracking-wider text-[#777777] mt-1">
-                          {res.subject} &bull; {res.resourceType || res.fileType} &bull; Uploaded by {res.uploadedBy}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          verifyResource(res.id, isVerified ? 'pending' : 'verified')
-                        }
-                        className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider cursor-pointer shrink-0 ${
-                          isVerified
-                            ? 'border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]'
-                            : 'border-[#D9D9D9] bg-[#F2F1ED] text-[#111111] dark:border-[#333333] dark:bg-[#111111] dark:text-white'
-                        }`}
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        {isVerified ? 'Verified' : 'Mark Verified'}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
+                      {res.title}
+                    </Link>
+                    <p className="text-[11px] uppercase tracking-wider text-[#777777]">
+                      {res.course} &bull; {res.resourceType || res.fileType} &bull; Status:{' '}
+                      <span className="text-[#2563EB] font-bold">
+                        {res.verificationStatus || 'Pending'}
+                      </span>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateResource(res.id, {
+                        verificationStatus:
+                          res.verificationStatus === 'Verified'
+                            ? 'Pending'
+                            : 'Verified',
+                      })
+                    }
+                    className={btnPrimary}
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    {res.verificationStatus === 'Verified'
+                      ? 'Mark Pending'
+                      : 'Verify Resource'}
+                  </button>
+                </div>
+              ))
             ) : (
-              <p className="pt-4 text-xs text-[#777777]">
+              <div className="p-8 text-center text-xs text-[#777777]">
                 No resources uploaded yet.
-              </p>
+              </div>
             )}
           </div>
         )}
 
-        {/* TAB 6: Import / Export */}
-        {activeTab === 'import' && (
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <form
-              onSubmit={handleImport}
-              className="lg:col-span-8 border border-[#D9D9D9] bg-[#FFFFFF] p-6 space-y-4 dark:border-[#2E2E2E] dark:bg-[#181818]"
-            >
-              <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-[#2563EB]">
-                Import Catalogue Data (CSV / JSON)
-              </h2>
-              <div>
-                <label className={labelClass}>Format</label>
-                <select
-                  value={importFormat}
-                  onChange={(e) => setImportFormat(e.target.value)}
-                  className={inputClass}
-                >
-                  <option value="json">JSON</option>
-                  <option value="csv">CSV (type,name,abbreviation,parentId,code,degreeType)</option>
-                </select>
-              </div>
-              <div>
-                <label className={labelClass}>Payload</label>
-                <textarea
-                  rows={8}
-                  value={importText}
-                  onChange={(e) => setImportText(e.target.value)}
-                  placeholder={
-                    importFormat === 'csv'
-                      ? 'type,name,abbreviation,parentId,code,degreeType\nsubject,Data Structures,DS,crs-btech,CS-301,Undergraduate'
-                      : '{ "subjects": [ { "id": "sub-1", "name": "Data Structures", "code": "CS-301", "courseId": "crs-btech" } ] }'
-                  }
-                  className={inputClass}
-                />
-              </div>
-              <button
-                type="submit"
-                className="inline-flex items-center gap-2 bg-[#2563EB] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#1D4ED8] cursor-pointer"
+        {/* CSV / JSON Import */}
+        {tab === 'import' && (
+          <form
+            onSubmit={handleImportSubmit}
+            className="border border-[#D9D9D9] bg-[#FFFFFF] p-6 space-y-4 dark:border-[#2E2E2E] dark:bg-[#181818]"
+          >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <select
+                value={importTarget}
+                onChange={(e) => setImportTarget(e.target.value)}
+                className={inputClass}
               >
-                <Upload className="h-3.5 w-3.5" />
-                Import Data
-              </button>
-            </form>
-
-            <div className="lg:col-span-4 border border-[#D9D9D9] bg-[#FFFFFF] p-6 space-y-4 dark:border-[#2E2E2E] dark:bg-[#181818] h-fit">
-              <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-[#2563EB]">
-                Export Snapshot
-              </h2>
-              <p className="text-xs text-[#777777] leading-relaxed">
-                Download the complete Indian Graduation Course Catalogue as a JSON file for backup or migration.
-              </p>
-              <button
-                type="button"
-                onClick={handleExportJson}
-                className="w-full inline-flex items-center justify-center gap-2 border border-[#111111] bg-[#FFFFFF] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#111111] hover:border-[#2563EB] hover:text-[#2563EB] dark:border-[#333333] dark:bg-[#111111] dark:text-white cursor-pointer"
-              >
-                <Download className="h-3.5 w-3.5" />
-                Export JSON
-              </button>
+                <option value="courses">Courses</option>
+                <option value="specialisations">Branches / Specialisations</option>
+                <option value="universities">Universities</option>
+                <option value="subjects">Subjects</option>
+              </select>
             </div>
-          </div>
+            <textarea
+              rows={6}
+              value={importText}
+              onChange={(e) => setImportText(e.target.value)}
+              placeholder='Paste JSON array (e.g. [{"name":"Data Structures","code":"CS301","courseId":"crs-btech"}]) or CSV with header row...'
+              className={inputClass}
+            />
+            <button type="submit" className={btnPrimary}>
+              <Upload className="h-3.5 w-3.5" />
+              Import Catalogue Data
+            </button>
+          </form>
         )}
       </div>
     </AppLayout>
