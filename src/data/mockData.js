@@ -56,7 +56,7 @@ export const CATEGORIES = [
   {
     id: 'interview-preparation',
     name: 'Interview Preparation',
-    description: 'System design primers, behavioral rubrics, and DSA pattern sheets.',
+    description: 'System design primers, behavioural rubrics, and DSA pattern sheets.',
     iconName: 'Briefcase',
   },
   {

@@ -64,7 +64,7 @@ export function RegisterPage() {
             Create Account
           </h1>
           <p className="mt-2 text-sm text-[#777777]">
-            Join learners organizing notes and exam preparation materials.
+            Join learners organising notes and exam preparation materials.
           </p>
         </div>
 

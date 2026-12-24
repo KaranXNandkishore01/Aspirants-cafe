@@ -59,7 +59,7 @@ export function LandingPage() {
                 </h1>
 
                 <p className="mt-6 max-w-xl text-base sm:text-lg text-[#777777] dark:text-[#A3A3A3] leading-relaxed">
-                  Discover, organize and share academic resources with a community of learners.
+                  Discover, organise and share academic resources with a community of learners.
                 </p>
 
                 <div className="mt-8 max-w-2xl">

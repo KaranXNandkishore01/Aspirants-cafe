@@ -331,7 +331,7 @@ export function UploadResourcePage() {
                   rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Summarize key topics, syllabus coverage, and exam relevance..."
+                  placeholder="Summarise key topics, syllabus coverage, and exam relevance..."
                   className={inputClass}
                 />
               </div>
