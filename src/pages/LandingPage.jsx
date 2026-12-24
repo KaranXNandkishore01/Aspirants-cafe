@@ -30,7 +30,7 @@ export function LandingPage() {
 
   const platformStats = [
     { index: '01', label: 'Published Resources', value: resources.length },
-    { index: '02', label: 'Academic Disciplines', value: CATEGORIES.length },
+    { index: '02', label: 'Academic Resources', value: CATEGORIES.length },
     { index: '03', label: 'Subjects Indexed', value: uniqueSubjects },
     { index: '04', label: 'Total Downloads', value: totalDownloads },
   ];
@@ -131,7 +131,7 @@ export function LandingPage() {
                 01 / Taxonomy
               </p>
               <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#111111] dark:text-white">
-                Academic Disciplines
+                Academic Resources
               </h2>
             </div>
             <div className="md:col-span-4 md:text-right">
