@@ -2,6 +2,7 @@ import { createContext, useCallback, useEffect, useState } from 'react';
 import { authService } from '../services/authService';
 import { resourceService } from '../services/resourceService';
 import { fileStorage } from '../services/fileStorage';
+import { catalogueService } from '../services/catalogueService';
 
 export const AppContext = createContext(null);
 
@@ -11,6 +12,9 @@ export function AppProvider({ children }) {
   const [user, setUser] = useState(() => authService.getCurrentUser());
   const [resources, setResources] = useState(() =>
     resourceService.getAllResources()
+  );
+  const [catalogue, setCatalogue] = useState(() =>
+    catalogueService.getCatalogue()
   );
   const [downloadHistory, setDownloadHistory] = useState(() =>
     resourceService.getDownloadHistory()
@@ -199,6 +203,68 @@ export function AppProvider({ children }) {
     [user, addToast]
   );
 
+  const upsertCatalogueItem = useCallback(
+    (collectionKey, item) => {
+      if (!isAdmin) {
+        addToast({
+          type: 'error',
+          title: 'Admin access required',
+          message: 'Only administrators can modify the course catalogue.',
+        });
+        return null;
+      }
+      const next = catalogueService.upsertEntity(collectionKey, item);
+      setCatalogue(next);
+      addToast({
+        type: 'success',
+        title: 'Catalogue updated',
+        message: 'Changes saved to the academic catalogue.',
+      });
+      return next;
+    },
+    [isAdmin, addToast]
+  );
+
+  const deleteCatalogueItem = useCallback(
+    (collectionKey, id) => {
+      if (!isAdmin) return null;
+      const next = catalogueService.deleteEntity(collectionKey, id);
+      setCatalogue(next);
+      addToast({
+        type: 'info',
+        title: 'Entry removed',
+        message: 'Catalogue entry has been deleted.',
+      });
+      return next;
+    },
+    [isAdmin, addToast]
+  );
+
+  const toggleCatalogueActive = useCallback(
+    (collectionKey, id) => {
+      if (!isAdmin) return null;
+      const next = catalogueService.toggleActive(collectionKey, id);
+      setCatalogue(next);
+      return next;
+    },
+    [isAdmin]
+  );
+
+  const importCatalogueData = useCallback(
+    ({ collectionKey, items }) => {
+      if (!isAdmin) return null;
+      const next = catalogueService.importData({ collectionKey, items });
+      setCatalogue(next);
+      addToast({
+        type: 'success',
+        title: 'Import complete',
+        message: `Imported ${items.length} entries into ${collectionKey}.`,
+      });
+      return next;
+    },
+    [isAdmin, addToast]
+  );
+
   const recordView = useCallback((resourceId) => {
     resourceService.recordRecentView(resourceId);
     setRecentIds(resourceService.getRecentIds());
@@ -210,6 +276,7 @@ export function AppProvider({ children }) {
         user,
         isAdmin,
         resources,
+        catalogue,
         downloadHistory,
         recentIds,
         theme,
@@ -225,6 +292,10 @@ export function AppProvider({ children }) {
         updateResource,
         downloadResource,
         recordView,
+        upsertCatalogueItem,
+        deleteCatalogueItem,
+        toggleCatalogueActive,
+        importCatalogueData,
       }}
     >
       {children}
