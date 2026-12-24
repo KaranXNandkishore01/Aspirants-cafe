@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import { ToastContainer } from './components/common/ToastContainer';
+import { Snowfall } from './components/common/Snowfall';
 import { LandingPage } from './pages/LandingPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ResourceLibraryPage } from './pages/ResourceLibraryPage';
@@ -35,6 +36,7 @@ export function App() {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        <Snowfall />
         <ToastContainer />
       </BrowserRouter>
     </AppProvider>
