@@ -76,7 +76,17 @@ export function Footer() {
 
         <div className="mt-10 border-t border-[#D9D9D9] pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] uppercase tracking-[0.08em] text-[#777777] dark:border-[#2E2E2E]">
           <p>© {new Date().getFullYear()} AspirantsCafe</p>
-          <p>Swiss Editorial Academic Library</p>
+          <p>
+            Build by{' '}
+            <a
+              href="https://thevisarggalaxyindore.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-[#2563EB] hover:text-[#1D4ED8] hover:underline"
+            >
+              TheVisargGalaxy
+            </a>
+          </p>
         </div>
       </div>
     </footer>
